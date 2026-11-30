@@ -5,6 +5,7 @@ import { ParticipantProvider } from "@/components/interactive/ParticipantProvide
 import { getAccessSession } from "@/lib/auth/session";
 import { ServiceUnavailable } from "@/components/access/ServiceUnavailable";
 import { AuthServiceError } from "@/lib/auth/service-error";
+import { NotificationProvider } from "@/components/notifications/NotificationProvider";
 
 export const metadata: Metadata = {
   title: { default: "203 PROJECT", template: "%s | 203 PROJECT" },
@@ -22,7 +23,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang="ko">
       <body>
         <a href="#main-content" className="skip-link">본문으로 건너뛰기</a>
-        {result.unavailable ? <ServiceUnavailable /> : result.session ? <ParticipantProvider participant={result.session.participant}>{children}</ParticipantProvider> : children}
+        {result.unavailable ? <ServiceUnavailable /> : result.session ? <ParticipantProvider participant={result.session.participant}><NotificationProvider key={result.session.participantId}>{children}</NotificationProvider></ParticipantProvider> : children}
       </body>
     </html>
   );

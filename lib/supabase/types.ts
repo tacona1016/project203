@@ -143,6 +143,9 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      get_member_notifications: { Args: { p_actor_id: string; p_quarters: string[] }; Returns: import("../notifications/model").NotificationPage };
+      read_member_notifications: { Args: { p_actor_id: string; p_quarters: string[]; p_notification_id?: string; p_type?: string; p_source_ids?: string[] }; Returns: import("../notifications/model").NotificationRead };
+      locate_notification_comment: { Args: { p_type: string; p_id: string; p_quarters: string[] }; Returns: { postId?: string; quarter?: string; page?: number; offset?: number } | null };
       manage_poll_image: { Args: { p_poll_id: DatabaseId; p_actor_id: string; p_action: string; p_data: Record<string, unknown> }; Returns: PollImageRecord | { deleted: boolean } | null };
       get_board_engagement: { Args: { p_post_id: DatabaseId; p_actor_id: string; p_comment_ids: DatabaseId[] }; Returns: BoardEngagement };
       set_board_like: { Args: { p_post_id: DatabaseId; p_comment_id: DatabaseId | null; p_actor_id: string; p_liked: boolean }; Returns: LikeState };

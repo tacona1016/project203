@@ -7,6 +7,7 @@ import type { Quarter } from "@/data/quarters";
 import { NameSelector } from "@/components/interactive/NameSelector";
 import { LockSiteButton } from "@/components/access/LockSiteButton";
 import { SiteNav } from "@/components/SiteNav";
+import { NotificationCenter } from "@/components/notifications/NotificationCenter";
 
 type SiteHeaderProps = {
   quarter?: Quarter;
@@ -57,7 +58,8 @@ function HeaderContents({ quarter }: SiteHeaderProps) {
           <span>203 PROJECT</span>
         </Link>
         <div className="header-member"><NameSelector /></div>
-        <button ref={trigger} type="button" className="header-menu-toggle" aria-expanded={open} aria-controls={menuId} onClick={() => setOpen(value => !value)}>
+        <NotificationCenter onOpen={() => setOpen(false)} />
+        <button ref={trigger} type="button" className="header-menu-toggle" aria-expanded={open} aria-controls={menuId} onClick={() => { window.dispatchEvent(new Event("project203:close-notifications")); setOpen(value => !value); }}>
           <span>{open ? "닫기" : "메뉴"}</span>
           <svg viewBox="0 0 20 20" width="20" height="20" fill="none" aria-hidden="true">
             {open ? <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.5" /> : <path d="M3 6h14M3 14h14" stroke="currentColor" strokeWidth="1.5" />}

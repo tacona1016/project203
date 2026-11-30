@@ -1,6 +1,7 @@
 import http from "node:http";
 import { boardExtras } from "./board-extras.mjs";
 import { projectFixture } from "./project-server.mjs";
+import { notificationFixture } from "./notifications.mjs";
 const now = () => new Date().toISOString(), person = n => `00000000-0000-4000-8000-${String(n).padStart(12,"0")}`;
 let posts = [], comments = [], seq = 100;
 let homeBoardMode = null;
@@ -12,15 +13,17 @@ function reset() { posts = Array.from({length:13},(_,i)=>({id:i+1,author_id:pers
 reset();
 const extras = boardExtras({ posts:()=>posts,comments:()=>comments,active,now });
 const project = projectFixture({posts:()=>posts,active,now});
+const notifications = notificationFixture({posts:()=>posts,comments:()=>comments,active});
 posts.push({id:90,author_id:person(1),title:"합성 결정 공지",content:"fixture-decision-body-not-for-home",post_type:"notice",is_pinned:true,created_at:now(),updated_at:now(),deleted_at:null});
 posts.push({id:91,author_id:person(1),title:"합성 일반 공지",content:"fixture-notice-body-not-for-home",post_type:"notice",is_pinned:false,created_at:now(),updated_at:now(),deleted_at:null});
 posts.find(p=>p.id===91).created_at="2020-01-01T00:00:00Z";
 for(const id of [92,93])posts.push({id,author_id:person(1),title:`합성 결정 공지 ${id}`,content:"fixture-decision-body-not-for-home",post_type:"notice",is_pinned:false,created_at:now(),updated_at:now(),deleted_at:null});
 http.createServer(async (req,res)=>{
  const url=new URL(req.url,"http://127.0.0.1:3103"),chunks=[];for await(const chunk of req)chunks.push(chunk);const raw=Buffer.concat(chunks),body=raw.length&&(!url.pathname.startsWith('/storage/v1/')||req.method==='DELETE')?JSON.parse(raw.toString()):{};
- const json=(data,status=200)=>res.writeHead(status,{"Content-Type":"application/json"}).end(JSON.stringify(data));
+ const json=(data,status=200)=>{notifications.captureBoard(url.pathname.split('/').at(-1),body,data,status);return res.writeHead(status,{"Content-Type":"application/json"}).end(JSON.stringify(data));};
  const fail=(code,status=400)=>json({code,message:"fixture rejection"},status);
- if(url.pathname==="/_test"){if(body.reset){reset();extras.reset();homeBoardMode=null;}if(Object.hasOwn(body,"homeBoardMode"))homeBoardMode=body.homeBoardMode;if(body.changePost)Object.assign(posts.find(p=>p.id===body.changePost.id),body.changePost);extras.configure(body);project.configure(body);return json({posts,comments,...extras.stats(),...project.stats()});}
+ if(url.pathname==="/_test"){if(body.reset){reset();extras.reset();homeBoardMode=null;}notifications.configure(body);if(Object.hasOwn(body,"homeBoardMode"))homeBoardMode=body.homeBoardMode;if(body.changePost)Object.assign(posts.find(p=>p.id===body.changePost.id),body.changePost);extras.configure(body);project.configure(body);return json({posts,comments,...extras.stats(),...project.stats(),...notifications.stats()});}
+ if(req.headers.apikey==='fixture-only-backend-key'&&await notifications.handle({action:url.pathname.split('/').at(-1),body,json,fail}))return;
  if(extras.handle({req,res,url,raw,body,json,fail}))return;
  if(url.pathname==="/rest/v1/board_posts"&&req.method==="GET"){
   if(req.headers.apikey!=="fixture-only-backend-key")return fail("42501",403);
@@ -37,7 +40,9 @@ http.createServer(async (req,res)=>{
   try {
    const upstream=await fetch("http://127.0.0.1:3102"+req.url,{method:req.method,headers,...(raw.length?{body:raw}:{} )});
    if (res.destroyed) return;
-   res.writeHead(upstream.status,Object.fromEntries(upstream.headers));return res.end(Buffer.from(await upstream.arrayBuffer()));
+   const bytes=Buffer.from(await upstream.arrayBuffer());
+   try{await notifications.captureRemote(url,body,JSON.parse(bytes.toString()),upstream.status);}catch{}
+   res.writeHead(upstream.status,Object.fromEntries(upstream.headers));return res.end(bytes);
   } catch { res.destroy(); return; }
  }
  if(req.headers.apikey!=="fixture-only-backend-key")return fail("42501",403);

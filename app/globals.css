@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../components/notifications/notifications.css";
 
 /* Authenticated poll attachments: compact, no changes to presentation/Board. */
 .poll-image-gallery { margin-block:12px; min-width:0; }

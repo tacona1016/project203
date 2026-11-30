@@ -1,5 +1,39 @@
 # 세션 인계
 
+## 2026-11-30 — 알림 검증 완료, PR/Preview 준비
+
+- 미완료였던 API 혼합원천 계약, 표준 test:integration/test:browser 모두 PASS. Notification Playwright48항목/6뷰포트 Production-mode PASS. 실제PG17.11 TEMP+전체ROLLBACK 검증 최종PASS: service_role 실제 INSERT→Trigger→GET→read까지 확인, 앱설정UPDATE/알림DELETE 불허. 기존default grant를 명시철회 후 최소권한만부여. 설정행SELECT FOR SHARE는UPDATE권한을요구하므로 제거해권한확대없이해결. 새Source문장에서 관찰한enabled가활성화기준.
+- unit136/136, conflict/presentation/typecheck/lint(오류0·기존postcss경고1)/Build PASS. logout loading cleanup만최종정리, 마지막build로그 .verification/notifications/final-build.log. 글/댓글/좋아요/사진500KB/단일·복수·주관식/권한/MDX 회귀검증 완료. package/lock/Auth/codec/MDX원본변경없음.
+- docs/NOTIFICATION_SYSTEM.md에구조·권한·이벤트·activation·가시읽음·댓글이동·5분동기화·Egress추정·실행결과·파일목록·운영적용순서기록. .verification/notifications/ Playwright보고서·6스크린샷·PG TEMP SQL/결과·회귀로그 보존(ignored).
+- 남음: finaldiff/공개노출검토·정확stage/commit→원격main2e7f1e56기준MCP exactblob/tree PR·CI·Preview. 기존open PR1 회원로그인은무관하여보존. Production dpl_Dv1EpdqWnMaa1Y1baQLBaMY5DCPJ READY변경없고Supabase신규알림미설치확인. 새Migration/activation/Production/Secret/Storage변경금지. 독립TEST REST E2E/2연결동시성/Safari는미검증으로보고.
+
+## 2026-11-30 — 재개 점검: 알림 기능·주요 검증 완료, 회귀/PR 남음
+
+- 최신 사용자 계속 진행 요청에 따라 재개. running31923 실제 종료0, Playwright48검사 PASS 보고서 존재 확인. 기존 실패 browser-diagnostics.json은 과거 시도이며 최종 기준은 .verification/notifications/playwright-report.json. 완료 구현을 다시 만들지 않는다.
+- 구현 완료: 4종 알림, disabled 설치/최초 활성화, DB Trigger/event ledger/원천별 RPC, API4개, Provider+Header 종/99+/패널, 직접 가시항목 batch읽음, page30/offset20 댓글 target, 300초/visible/focus/BroadcastChannel 동기화. 글/투표/댓글/인증/이미지데이터 변경0.
+- 주요 보완: Next hidden Activity DOM 대신 실제 가시 target 사용, IO 모든 대응 DOM 관찰, 모바일320px 패널 fixed 우측12px, read RPC 자동재시도 제거/ACK후이동, 여러 read유형 결과통합하여GET1회, 삭제원천이 섞인 batch는 접근가능원천만처리. mock을 실제 acceptedSourceIds 응답과 일치시키는 마지막 테스트 보완 진행.
+- 완료검증: unit136/136, typecheck/lint오류0·기존경고1, conflict/presentation/초기Build PASS. 실제PG TEMP+ROLLBACK Trigger/권한/원자성/회원격리/공개·삭제·숨김/페이지/혼합batch PASS. Production테이블·시퀀스·영구객체 변경0. 실제Chrome Playwright48항목·6뷰포트·Production-mode PASS(실제Backend는 합성protocol). 의도적503/로그아웃401 로그를 실제예외와 분리; uncaught/hydration0.
+- API 합성6그룹 PASS, 신규 mixed-source 계약 테스트만 방금추가. docs/NOTIFICATION_SYSTEM.md 구현·보안·비용추정·승인후적용순서 작성. Playwright core는 캐시tarball을 ignored .verification/tools/에 추출, 앱package/lock변경없음.
+- 남은작업: 마지막 API혼합batch 검사와 표준 test:integration/test:browser 회귀 및 최종Build→공개파일/전체diff검토·명시stage/commit→최신main기준MCP exactblob/tree PR·CI·Preview. 독립TEST 프로젝트 실제REST E2E/실제2연결 동시성/Safari는 미검증. 운영Migration/활성화/Production은 이번승인범위아님. 기존rootdirty/refs보존.
+
+## 2026-11-30 — 회원별 알림 센터 구현 진행
+
+- 사용자 확정 명세: board_post/board_comment/presentation_comment/poll, 자기 글·댓글 제외, 활성회원별 read_at, 신규 활성화 이후만, 5분 foreground 동기화, 직접 실제 표시 콘텐츠도 batch 읽음. 운영 DB/Production은 별도 승인, 이번에는 코드·TEST·PR/Preview까지. 과거 배포 승인을 확대하지 않는다.
+- 원격main2e7f1e56 및 Production dpl_Dv1EpdqWnMaa1Y1baQLBaMY5DCPJ READY 재확인. 작업저장소 .verification/board-feature-branch의 feat/member-notification-center. 앱base는 원격main과 동일, 후속 로컬handoff문서만 추가. root dirty/기존refs 보존. Gitfetch네트워크실패, MCP GitHub사용예정.
+- 구현중: 신규 disabled migration 20261130074541_member_notifications.sql(설정/이벤트원장/회원알림, 트랜잭션Trigger, 조회/읽음/댓글위치 RPC), 알림 서버API4개, 모델/data, NotificationProvider/Center/ReadOnView/댓글target hook, Header/Layout/BOARD/분기댓글/투표 연결과 scoped CSS. 실제 Supabase 스키마 SELECT 확인, 운영쓰기0. CLI 미설치·오프라인캐시없어 UTC시각으로 새migration파일 준비(과거migration수정/재실행없음).
+- 설계: 설치disabled·별도activation, 숨김투표도 활성화 이후 INSERT된 경우만 event예약 후 최초공개1회. 기존투표재공개/backfill0. DB/API에서 삭제·숨김·published quarter검증, 본문/결과수치/타회원ID 미반환. 읽음 ACK 전 성공표시/이동 없음, anchor댓글 위치RPC로 page30/offset20 조회, 실제가시항목만 IO→종류별batch50.
+- typecheck/lint현재PASS(기존postcss경고1). 아직 Unit/실제PG temp+rollback/API/Playwright/Build/전체회귀 필요. 세부 버그/동시성·계정전환/타이머 검토 진행중. npm 캐시에 playwright/core tarball 존재; 설치된Python/CLI/psql/docker없음, workspace에 cached core를 추출하여 실제Chrome Playwright검증 예정. 실PG는 운영테이블이 아닌 pg_temp shadow만 생성/ROLLBACK 방식으로 검증, production sequence/행 변경금지.
+- 다음: TEST SQL/generator와 isolated fixture 및 Unit→UI/browser/API시험·버그수정→전체회귀/build→docs/NOTIFICATION_SYSTEM.md→안전stage/commit→MCP exactblob/tree 업로드/PR/CI/Preview. 운영Migration/activation/Production/Secret/Storage변경 실행금지. 실제 DB/Storage E2E와 합성프로토콜 구분.
+
+## 2026-11-28 — GitHub 및 Production 반영 완료
+
+- 최신 사용자 ‘git에 배포하고 운영에도 반영’ 승인 작업 완료. PR8 https://github.com/tacona1016/project203/pull/8 정상 merge. main 2e7f1e56b62f086c5a2c796691fe810aa5be2a4a. 소스 커밋 e12f9fa1e781bab081e9174a324f7ea391cd88fa, tree afbefc933247449827a7a95262507e10ab9732d8. 38개blob/tree 로컬 검증본과 정확 일치. Gitfetch EACCES 때문에 정상 GitHub MCP 데이터 API 사용, force 없음. 기존 root dirty/refs 보존.
+- Production dpl_Dv1EpdqWnMaa1Y1baQLBaMY5DCPJ READY, https://project203.vercel.app alias 및 main SHA 일치. Git 자동 배포만 사용. 이전 정상 dpl_5iQiRepVLMVqupZTHQnMjJPBFEW6 보존. Preview dpl_EvTCrQwSKYjFXGm9paa3fk8W2xfU READY, 필수5개 env가 Production 전용이라 Preview 로그인503은 기존 환경 차이. env 이름/대상만 확인, 값/설정 변경·복사 없음.
+- Q4 운영에 DeviceBook 및 설문 요약13번째 장 반영. 원래12개 Slide 본문 byte 동일, 상세10장 Route 없음. 서버 전용 실시간 집계: 기존 공개정책 RPC 7건, 등록분모/DB서버시각, 원문/신원 비직렬화. 숨김·재개·불일치·조회실패는 결과를0으로 위장하지 않고 보류/오류 안내. 정책/응답 저장/BOARD/500KB압축/Storage/Auth/DB 변경0.
+- 최종검증: unit134/134, typecheck, lint오류0/기존postcss경고1, conflict/presentation/Build PASS. Production-mode 합성HTTP+실제Chrome40검사(390/768/1440/1920, 긴 선택지 포함) PASS. 기존 전체 HTTP+Chrome 회귀 PASS. CI46083841243 모든step SUCCESS. 원래12장 byte비교 PASS. 공개소스 critical패턴0, 기존 participant seed 공개 주의는 유지.
+- 운영 비로그인 HTTP14경로: 페이지는 로그인화면, API/Private사진401, 집계데이터 비노출·Authenticated member required 예외 없음. 배포 직후 error/fatal runtime 그룹0. 실제PG SELECT로 카탈로그/상세 metadata 일치 및 공개7건 확인. 운영 쓰기·Migration·Storage·환경·인증 변경0. 운영 회원 로그인 E2E/실제Storage쓰기/Safari/nativeFullscreen은 미검증(로컬 외부HTTPS EACCES). 합성Chrome와 구분한다.
+- 산출물 .verification/presentation-release/release-report.json, report.json, measurements.json, published-*.png, git-publication.json. 실제 스냅샷/QA/쿠키는 ignored 상태, 공개GitHub에 미포함. PR본문에도 실제릴리스결과 기록. 이 최종 인계 업데이트는 로컬 문서 기록이며, 운영 앱 source는 위 main/tree 기준이다. 후속 작업은 사용자 새 요청 전 불필요한 재개발/재배포 없이 유지.
+
 ## 2026-11-28 — 운영용 Q4 연결 및 릴리스 검증
 
 - 사용자 명시 승인: GitHub 정상 PR/merge와 Production 배포. DB/Storage/Secret/인증 변경은 하지 않는다. release/devicebook-q4-20261128 브랜치, root 과거 dirty 파일/refs 보존.
