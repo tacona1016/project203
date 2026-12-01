@@ -11,6 +11,7 @@ import { boardReturnTo } from "@/lib/board/view";
 import { BoardBody } from "@/components/board/BoardBody";
 import { BoardLikeButton } from "@/components/board/BoardLikeButton";
 import { BoardImageGallery } from "@/components/board/BoardImageGallery";
+import { ReadOnView } from "@/components/notifications/ReadOnView";
 
 export const metadata = { title: "게시글" };
 export default async function PostPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ returnTo?: string; saved?: string }> }) {
@@ -24,7 +25,8 @@ export default async function PostPage({ params, searchParams }: { params: Promi
   return <SitePage label={post.post_type === "notice" ? "BOARD / NOTICE" : "BOARD / STORY"} title={post.title}>
     <Link href={returnTo} className="text-link mb-8">← 자유게시판</Link>
     {query.saved === "1" && <p className="form-feedback mb-8" role="status">게시글이 저장되었습니다.</p>}
-    <article className="board-post"><div className="board-post-meta">{post.post_type === "notice" && <span className="board-notice-badge">{post.is_pinned ? "NOTICE · 고정" : "NOTICE"}</span>}<strong>{post.author_name}</strong>
+    <ReadOnView type="board_post" sourceIds={[String(post.id)]} />
+    <article className="board-post"><div className="board-post-meta" data-read-type="board_post" data-source-id={post.id}>{post.post_type === "notice" && <span className="board-notice-badge">{post.is_pinned ? "NOTICE · 고정" : "NOTICE"}</span>}<strong>{post.author_name}</strong>
       <span>작성 <time dateTime={post.created_at}>{formatKoreanDate(post.created_at)}</time></span>{post.updated_at !== post.created_at && <span>수정 <time dateTime={post.updated_at}>{formatKoreanDate(post.updated_at)}</time></span>}
     </div><BoardBody className="board-post-content">{post.content}</BoardBody><BoardImageGallery images={post.images} /><div className="board-post-footer"><BoardLikeButton url={`/api/board/posts/${post.id}/like`} initial={post.likes} /><BoardPostActions post={post} returnTo={returnTo} /></div></article>
     <BoardIdentity />

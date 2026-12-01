@@ -9,6 +9,8 @@ import type { DatabaseId } from "@/lib/supabase/types";
 import { useBoard } from "./BoardProvider";
 import { BoardBody } from "./BoardBody";
 import { BoardLikeButton } from "./BoardLikeButton";
+import { ReadOnView } from "@/components/notifications/ReadOnView";
+import { useCommentTarget } from "@/components/notifications/useCommentTarget";
 
 export function BoardComments({ postId, initial, count }: { postId: DatabaseId; initial: BoardComment[]; count: number }) {
   const { viewer, loading } = useBoard(), router = useRouter();
@@ -20,6 +22,12 @@ export function BoardComments({ postId, initial, count }: { postId: DatabaseId; 
   const allowed = !loading && (viewer.isAdmin || viewer.verified);
   const contentLength = boardTextLength(content), contentTooLong = contentLength > BOARD_LIMITS.comment;
   const url = `/api/board/posts/${postId}/comments`;
+  const { targetId, targetError } = useCommentTarget("board_comment", String(postId), comments.map(comment => String(comment.id)), async target => {
+    if (!Number.isInteger(target.page) || target.page! < 1) throw new Error("Invalid comment page");
+    const data = await boardRequest<BoardComment[]>(`${url}?page=${target.page}`);
+    setComments(data); setPage(target.page!); setHasMore(data.length === BOARD_COMMENT_PAGE_SIZE);
+    return data.map(comment => String(comment.id));
+  });
   async function refresh() { const data = await boardRequest<BoardComment[]>(url); setComments(data); setPage(1); setHasMore(data.length === BOARD_COMMENT_PAGE_SIZE); }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (pending || writing.current || !allowed) return;
@@ -56,7 +64,9 @@ export function BoardComments({ postId, initial, count }: { postId: DatabaseId; 
     catch (error) { setError((error as Error).message); } finally { setPending(false); }
   }
   return <section className="board-comments" aria-labelledby="board-comments-title"><h2 id="board-comments-title">댓글 <span>{total}</span></h2>
-    <ul>{comments.map((comment) => <li key={comment.id}>
+    <ReadOnView type="board_comment" sourceIds={comments.map(comment => String(comment.id))} />
+    {targetError && <p role="status" className="form-error">{targetError}</p>}
+    <ul>{comments.map((comment) => <li key={comment.id} id={`comment-${comment.id}`} tabIndex={-1} data-read-type="board_comment" data-source-id={comment.id} data-comment-target={targetId === String(comment.id) || undefined}>
       <div className="board-comment-meta"><strong>{comment.author_name}</strong><span>작성 <time dateTime={comment.created_at}>{formatKoreanDate(comment.created_at)}</time></span>
         {comment.updated_at !== comment.created_at && <span className="text-xs text-muted">수정 <time dateTime={comment.updated_at}>{formatKoreanDate(comment.updated_at)}</time></span>}
         {allowed && viewer.participantId === comment.author_id && <button type="button" className="text-link" disabled={pending || editing !== null} onClick={() => { setEditing(comment.id); setEditContent(comment.content); setError(""); setMessage(""); }}>수정</button>}

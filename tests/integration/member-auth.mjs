@@ -96,7 +96,12 @@ export default async function Page(){await requireAccessSession("/fixture-projec
   }
   child(["tests/fixtures/polls-server.mjs"]); child(["tests/fixtures/board-server.mjs"]);
   await ready("http://127.0.0.1:3102/_test"); await ready("http://127.0.0.1:3103/_test"); await start();
-  if (process.argv.includes("--presentation-release")) {
+  if (process.argv.includes("--notifications") || process.argv.includes("--notifications-ui")) {
+    const a=new Browser(),b=new Browser(),anonymous=new Browser();await a.login(1,aPassword);await b.login(2,bPassword);
+    const {runNotificationChecks}=await import("./notifications.mjs");
+    if(!process.argv.includes("--notifications-ui"))await runNotificationChecks({a,b,anonymous,base,adminPassword:env.ADMIN_PASSWORD});
+    if(process.argv.includes("--browser")){const {runNotificationBrowser}=await import("./notifications-browser.mjs");await runNotificationBrowser({base,id,aPassword,bPassword,adminPassword:env.ADMIN_PASSWORD});}
+  } else if (process.argv.includes("--presentation-release")) {
     const a=new Browser(),anonymous=new Browser();await a.login(1,aPassword);
     const {runPresentationRelease}=await import("./presentation-release.mjs");
     await runPresentationRelease({a,anonymous,base,id:id(1),password:aPassword,browser:process.argv.includes("--browser")});
