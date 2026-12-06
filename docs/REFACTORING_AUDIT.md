@@ -79,3 +79,7 @@ TypeScript AST로 정적 import/export, 문자열 dynamic import, 타입 import,
 - `test:production` PASS. 알림 API 6그룹/Playwright 48검사 PASS. 알림의 최초 추가 실행은 300ms 지연에 의존한 in-flight 대기에서 실패했다. 이전 요청 종료를 기다리고 실제 요청을 latch로 붙잡아 동일 `gets===1` assertion을 실행하는 테스트 보완 후 PASS다. 알림 제품 코드 무변경, 최초 실패 로그 보존.
 - 새 날짜 경계 회귀 2개 포함 unit138/138 PASS, 추가 검증 도구 lint PASS. Golden Master record PASS: API 계약57건, 13경로×5너비=65 DOM/PNG/요청 수 캡처, runtime/hydration 오류0. 쿠키/토큰 값은 저장하지 않았다. 이 기준선 완료 후 제품 리팩터링을 시작한다.
 - 실제 운영 로그인·운영 쓰기·독립 PostgreSQL/RLS/Storage E2E는 이번 합성 테스트로 대체할 수 없다. 변경 범위는 타입/함수 배치와 동일 UI 렌더로 제한한다.
+
+## 실행 후 확인
+
+최종 제품 변경은 계획의 날짜/타입/BOARD mapper/동일 feedback4항목으로 한정했다. 선언4함수/1타입의 AST는 원본과 동일하고 기존 export를 유지했다. 기준 main을 격리 fixture에서 재생하여 최신 UI와 계약57/65화면 DOM·PNG·너비·API요청을 비교한 결과 차이0, 오류0이다. 실제 focus/읽음/300초 등은 별도 기존 browser suite로 통과했다. 전체 최종15단계 PASS, 타입 SCC0/runtime SCC0/client→server-only 위반0. 184 보호파일과55Route/36API Manifest도 동일하다. 구체적 수치·변경 목록·한계는 [결과](REFACTORING_RESULT.md)를 따른다.

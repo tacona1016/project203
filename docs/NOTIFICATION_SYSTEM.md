@@ -1,5 +1,11 @@
 # 회원별 읽지 않은 콘텐츠 알림
 
+## 2026-12-06 현재 상태 재확인
+
+코드 구조 리팩터링의 기준선으로 운영 metadata를 **읽기 전용** 확인했다. main/Production은 `64af90bcf99063e18eeca76aa66da2dcc72c1eab`, Production `dpl_3CsjSMoQDkWMKVYe9kc9npvt4nw9` READY 및 운영 alias 일치다. 알림 테이블3개 존재, `enabled=true`, 최초 `activated_at=2026-12-01 09:33:24.992748+00`, 공개 분기 `2026-q4`를 확인했다. 설정/Trigger/RPC/읽음/회원 데이터/Storage는 변경하지 않았다. 아래 11월 검증·승인 대기 문구는 당시 역사 기록이며 현재 미배포를 뜻하지 않는다.
+
+이번 리팩터링은 알림 제품 코드를 변경하지 않는다. 기존 합성 API6그룹/실제 Chrome Playwright48검사가 다시 통과했다. 실제 운영 신규 이벤트 생성·실회원 브라우저 E2E를 이번에 실행한 것은 아니다. Production 재배포/재활성화/과거 migration 재실행은 하지 않는다. 현재 구조 변경과 검증 상태는 [리팩터링 감사](REFACTORING_AUDIT.md), [세션 인계](SESSION_HANDOFF.md)를 따른다.
+
 상태: 기능 코드·additive SQL 구현. 운영 Migration/활성화/Production 배포는 별도 승인 대상이다. 이메일·Push·문자·시스템 알림·Realtime은 사용하지 않는다.
 
 ## 구조와 생성 조건
