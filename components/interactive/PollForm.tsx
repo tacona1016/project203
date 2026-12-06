@@ -15,8 +15,8 @@ import { ParticipationRate } from "@/components/polls/ParticipationRate";
 import { PollImageGallery } from "@/components/polls/PollImageGallery";
 import { optionImage } from "@/lib/poll-images/model";
 import { choiceLimitMessage, effectiveChoiceLimit } from "@/lib/poll-choice-limit";
+import { BallotFeedback, type BallotFeedbackState as Feedback } from "./BallotFeedback";
 
-type Feedback = { tone: "success" | "error" | "uncertain"; message: string };
 const normalize = (ids: readonly DatabaseId[]) => [...new Set(ids.map(String))].sort();
 const sameSelection = (left: readonly DatabaseId[], right: readonly DatabaseId[]) => {
   const a = normalize(left), b = normalize(right);
@@ -214,7 +214,7 @@ function Ballot({ data, onRefresh }: { data: PollData; onRefresh: () => Promise<
           {editing && <button type="button" className="text-link" disabled={pending || checking} onClick={() => { setEditing(false); setSelected([]); }}>취소</button>}
         </div>
       </form> : null}
-    <p className={feedback ? "vote-feedback" : "sr-only"} data-tone={feedback?.tone ?? "idle"} role={feedback?.tone === "error" ? "alert" : "status"} aria-live={feedback?.tone === "error" ? "assertive" : "polite"} aria-atomic="true">{feedback?.message ?? ""}</p>
+    <BallotFeedback feedback={feedback} />
     {(uncertain || (!participation && !!feedback)) && <button type="button" className="text-link mt-4" disabled={pending || checking} onClick={checkState}>{checking ? "참여 상태 확인 중..." : "참여 상태 확인"}</button>}
   </div>;
 }

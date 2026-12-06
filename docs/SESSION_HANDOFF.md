@@ -1,5 +1,15 @@
 # 세션 인계
 
+## 2026-12-07 — 재개 확인, Phase3 최종 회귀와 PR 남음
+
+- 원래 목표(기능/UI/API/인증/데이터를 보존하는 구조 리팩터링)를 그대로 이어간다. 실제 작업 위치 `.verification/refactor-codebase`, 브랜치 `refactor/codebase-structure-cleanup`, 재개 시 HEAD `adf463d`. 이전 테스트 보완·감사/계획/inventory·날짜 모듈·타입 순환 제거·BOARD 결과 모듈까지 7개 커밋 완료를 Git과 소스에서 확인했다. 완료 구현/기준선은 다시 만들지 않는다.
+- 인계와 diff의 차이: 인계 직후 Phase3 구현이 추가되어 PollForm/TextBallot의 동일 Feedback 타입과 p를 새 BallotFeedback으로 공유한 **3파일이 미커밋**이다. hooks/state/refs/이벤트/문구/CSS 변경 없이 렌더만 추출했다. README의 13장/Private Storage 설명과 NOTIFICATION_SYSTEM의 운영 상태 정정도 미커밋이며 Phase4 문서 커밋으로 분리한다.
+- 완료 검증: Phase1 unit138/type/lint 및 원본main 재생 대비 계약57/65화면 DOM·PNG·너비·API 요청 수 동일. Phase2a unit138/type/lint, 타입 SCC1→0/runtime SCC0/client→server-only0. Phase2b AST 동일·unit138/type/lint/전체 합성HTTP PASS.
+- Phase3 후속 완료: unit138/type/lint/build/conflict/publication PASS. 현재 ESM golden-clock과 최신 UI의 계약57/65화면 DOM·PNG·너비·API 요청 수가 모두 원본main 재생 기준과 동일(오류0). idle/success/error/uncertain의 SSR 마크업도 원본 JSX와 동일(문자 escaping 포함). 상태·이벤트·hooks는 변경하지 않았다. 184 보호파일/55Route·36API Manifest 동일. client JS gzip 환산 합340827→337706B. 제품 변경은 이 검증 결과로 별도 커밋하며 추가 구조 변경은 하지 않는다.
+- 최신 GitHub main은 다시 fetch하여 `64af90bcf99063e18eeca76aa66da2dcc72c1eab` 동일. Vercel Production `dpl_3CsjSMoQDkWMKVYe9kc9npvt4nw9` READY/같은SHA/alias 일치, Supabase 알림3테이블/enabled=true/activated_at `2026-12-01 09:33:24.992748+00`/공개2026-q4 유지. 모두 읽기 전용 확인했다. 기존 board-feature-branch HEAD029c901와 백업 dirty7파일도 그대로다.
+- 현재 실행 중: `.verification/refactoring/run-final.mjs`의 나머지 표준 integration/browser/production·알림48·투표 사진/생성/선택제한·발표 모드 검증. 완료한 위 7개 검사부터 다시 실행하지 않는다. 상태는 final-checks.json에 기록한다. 이후 최종 측정/보존 지문/RESULT·문서 커밋 → push/PR/CI/Preview. 생산 DB·설정·회원 데이터·Storage·migration·환경변수·Production 배포/병합은 변경하지 않는다.
+- QA 산출물은 `.verification/refactoring/`에 보존한다. 초기 calibration 실패는 시각/UUID·React stream/자동 ID/native pageshow 비결정성으로 분리했고, 원본 main을 격리 fixture에 재생한 최종 비교는 통과했다. 최종 검증은 현재 ESM golden-clock 경로와 최신 UI를 함께 검사한다.
+
 ## 2026-12-06 — Behavior-preserving refactoring 기준선 확보 중
 
 - 목표: 모든 기능/UI/API/인증/데이터를 보존하는 저위험 구조 정리. 브랜치 `refactor/codebase-structure-cleanup`, worktree `C:\project203\.verification\refactor-codebase`, base/main `64af90bc`. 기존 board-feature-branch 백업 dirty 7파일 및 root 작업/QA를 보존했다.
