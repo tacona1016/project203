@@ -2,8 +2,8 @@ import type { BoardPage, BoardPost, BoardComment, BoardEngagement, BoardImageRec
 import type { PollImageRecord, PollImageSet } from "@/lib/poll-images/model";
 import type { ChoiceLimit } from "@/lib/poll-choice-limit";
 
-// 기존 숫자 ID를 유지하고 SDK·폼에서 사용하는 문자열/숫자 표현을 처리합니다.
-export type DatabaseId = string | number;
+import type { DatabaseId } from "@/lib/database-id";
+export type { DatabaseId } from "@/lib/database-id";
 
 export type Participant = {
   id: string;

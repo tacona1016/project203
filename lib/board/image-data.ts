@@ -5,7 +5,7 @@ import { requireBoardActor } from "@/lib/auth/board-session";
 import { HttpError } from "@/lib/auth/http";
 import { BOARD_IMAGES } from "./image-policy";
 import { encodeBoardImage, ImageInputError } from "./image-codec";
-import { boardFeatureResult } from "./engagement";
+import { boardFeatureResult } from "./result";
 import type { BoardImage, BoardImageRecord } from "./types";
 import type { DatabaseId } from "@/lib/supabase/types";
 

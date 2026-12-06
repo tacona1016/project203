@@ -1,4 +1,4 @@
-import type { DatabaseId } from "@/lib/supabase/types";
+import type { DatabaseId } from "@/lib/database-id";
 
 export type BoardPostType = "general" | "notice";
 export type LikeState = { count: number; liked: boolean };

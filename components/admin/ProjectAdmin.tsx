@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { fromSeoulInput, toSeoulInput, formatKoreanDate } from "@/lib/polls";
+import { fromSeoulInput, toSeoulInput, formatKoreanDate } from "@/lib/date-time";
 import { parseProjectCommand, type ProjectAdminState, type ProjectEntry, type ProjectKind } from "@/lib/project/model";
 
 type Save = (command: Record<string, unknown>) => Promise<void>;

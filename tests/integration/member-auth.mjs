@@ -2,8 +2,9 @@
 import assert from "node:assert/strict";
 import { cp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { openSync, closeSync } from "node:fs";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { createMemberToken } from "../../lib/auth/member-token.ts";
 import { signSession, SESSION_DURATION } from "../../lib/auth/token.ts";
 
@@ -13,6 +14,9 @@ const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const secret = "fixture-only-member-signing-key-with-at-least-32-bytes";
 const aPassword = '  fixture-A-$!#"\\-password  ', bPassword = "fixture-B-distinct-password", shared = "fixture-shared-password";
 const mapping = { [id(1)]: aPassword, [id(2)]: bPassword, [id(3)]: shared, [id(4)]: shared, [id(5)]: "1", [id(6)]: "", [id(8)]: "x".repeat(2048) };
+// The comparative suite checks ten distinct synthetic member identities. Keep
+// the original malformed/missing credential fixtures unchanged for every other run.
+if (process.argv.includes("--refactoring-golden")) for (let n = 3; n <= 10; n++) mapping[id(n)] = `golden-only-member-${n}`;
 const env = { ...process.env, NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:3103", SUPABASE_SECRET_KEY: "fixture-only-backend-key",
   SITE_SESSION_SECRET: secret, BOARD_PARTICIPANT_PASSWORDS: JSON.stringify(mapping), ADMIN_PASSWORD: "fixture-only-admin-password" };
 delete env.SITE_ACCESS_PASSWORD;
@@ -47,6 +51,19 @@ try {
   for (const port of [3100, 3102, 3103]) { let used = false; try { await fetch(`http://127.0.0.1:${port}`, { signal: AbortSignal.timeout(500) }); used = true; } catch {} assert.equal(used, false, `Port ${port} must be free`); }
   await mkdir(root, { recursive: true });
   for (const name of ["app", "components", "data", "lib", "public", "scripts", "proxy.ts", "mdx-components.tsx", "next.config.mjs", "tsconfig.json", "package.json", "postcss.config.mjs", "next-env.d.ts"]) await cp(name, path.join(root, name), { recursive: true });
+  const baseline = process.argv.find(value => value.startsWith("--baseline-ref="))?.slice("--baseline-ref=".length);
+  if (baseline) {
+    assert(process.argv.includes("--refactoring-golden") && /^[a-f0-9]{40}$/.test(baseline), "Baseline overlays are restricted to a golden fixture and an exact SHA");
+    // Replay tracked product files in the isolated copy only. Never switch or
+    // reset the contributor's checkout, and never copy an env file or user data.
+    const names = execFileSync("git", ["ls-tree", "-r", "--name-only", "-z", baseline, "--", "app", "components", "data", "lib", "public", "scripts", "proxy.ts", "mdx-components.tsx", "next.config.mjs", "tsconfig.json", "package.json", "postcss.config.mjs"], { encoding: "utf8" }).split("\0").filter(Boolean);
+    for (const name of names) {
+      const destination = path.resolve(root, name);
+      assert(destination.startsWith(root + path.sep), "Baseline path must stay inside the fixture");
+      await mkdir(path.dirname(destination), { recursive: true });
+      await writeFile(destination, execFileSync("git", ["show", `${baseline}:${name}`]));
+    }
+  }
   // Force Next's real 404 boundary on a public login request in this copy only.
   const accessFile = path.join(root, "app/access/page.tsx");
   await writeFile(accessFile, (await readFile(accessFile, "utf8")).replace('{ redirect }', '{ redirect, notFound }')
@@ -94,9 +111,13 @@ export default async function Page(){await requireAccessSession("/fixture-projec
       for (const canary of [secret, aPassword, bPassword, shared, env.ADMIN_PASSWORD, env.SUPABASE_SECRET_KEY]) assert.equal(source.includes(canary), false, "Server secret canary must not appear in a browser chunk");
     }
   }
-  child(["tests/fixtures/polls-server.mjs"]); child(["tests/fixtures/board-server.mjs"]);
+  const fixtureClock = process.argv.includes("--refactoring-golden") ? ["--import", pathToFileURL(path.resolve("tests/fixtures/golden-clock.mjs")).href] : [];
+  child([...fixtureClock, "tests/fixtures/polls-server.mjs"]); child([...fixtureClock, "tests/fixtures/board-server.mjs"]);
   await ready("http://127.0.0.1:3102/_test"); await ready("http://127.0.0.1:3103/_test"); await start();
-  if (process.argv.includes("--notifications") || process.argv.includes("--notifications-ui")) {
+  if (process.argv.includes("--refactoring-golden")) {
+    const { runRefactoringGolden } = await import("./refactoring-golden.mjs");
+    await runRefactoringGolden({ base, id, aPassword, bPassword, memberPasswords: mapping, adminPassword: env.ADMIN_PASSWORD });
+  } else if (process.argv.includes("--notifications") || process.argv.includes("--notifications-ui")) {
     const a=new Browser(),b=new Browser(),anonymous=new Browser();await a.login(1,aPassword);await b.login(2,bPassword);
     const {runNotificationChecks}=await import("./notifications.mjs");
     if(!process.argv.includes("--notifications-ui"))await runNotificationChecks({a,b,anonymous,base,adminPassword:env.ADMIN_PASSWORD});

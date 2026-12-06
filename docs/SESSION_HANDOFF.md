@@ -1,5 +1,34 @@
 # 세션 인계
 
+## 2026-12-07 — 리팩터링/전수 로컬 회귀 완료, PR10 리뷰 가능
+
+- 원래 목표(기능/UI/API/인증/데이터를 보존하는 구조 리팩터링)를 그대로 이어간다. 실제 작업 위치 `.verification/refactor-codebase`, 브랜치 `refactor/codebase-structure-cleanup`, 재개 시 HEAD `adf463d`. 이전 테스트 보완·감사/계획/inventory·날짜 모듈·타입 순환 제거·BOARD 결과 모듈까지 7개 커밋 완료를 Git과 소스에서 확인했다. 완료 구현/기준선은 다시 만들지 않는다.
+- 재개 당시 diff의 차이: 인계 직후 Phase3 구현이 추가되어 PollForm/TextBallot의 동일 Feedback 타입과 p를 새 BallotFeedback으로 공유한 3파일이 미커밋이었다. 검증 후 **7f10565**로 커밋했다. hooks/state/refs/이벤트/문구/CSS 변경 없이 렌더만 추출했다. README의 13장/Private Storage 설명과 NOTIFICATION_SYSTEM의 운영 상태 정정은 Phase4 문서 커밋으로 분리한다.
+- 완료 검증: Phase1 unit138/type/lint 및 원본main 재생 대비 계약57/65화면 DOM·PNG·너비·API 요청 수 동일. Phase2a unit138/type/lint, 타입 SCC1→0/runtime SCC0/client→server-only0. Phase2b AST 동일·unit138/type/lint/전체 합성HTTP PASS.
+- Phase3 후속 완료: unit138/type/lint/build/conflict/publication PASS. 현재 ESM golden-clock과 최신 UI의 계약57/65화면 DOM·PNG·너비·API 요청 수가 모두 원본main 재생 기준과 동일(오류0). idle/success/error/uncertain의 SSR 마크업도 원본 JSX와 동일(문자 escaping 포함). 상태·이벤트·hooks는 변경하지 않았다. 184 보호파일/55Route·36API Manifest 동일. client JS gzip 환산 합340827→337706B. 제품 변경은 이 검증 결과로 별도 커밋하며 추가 구조 변경은 하지 않는다.
+- 최신 GitHub main은 다시 fetch하여 `64af90bcf99063e18eeca76aa66da2dcc72c1eab` 동일. Vercel Production `dpl_3CsjSMoQDkWMKVYe9kc9npvt4nw9` READY/같은SHA/alias 일치, Supabase 알림3테이블/enabled=true/activated_at `2026-12-01 09:33:24.992748+00`/공개2026-q4 유지. 모두 읽기 전용 확인했다. 기존 board-feature-branch HEAD029c901와 백업 dirty7파일도 그대로다.
+- 최종 로컬15단계 전부 PASS: conflict/publication/unit138/type/lint/build/Golden57·65/integration/browser/production/notifications6그룹·48/poll-images/poll-create/choice-limit/presentation-release. source변경은 여기서 종료했다. `.verification/refactoring/final-checks.json` 및 final-*-report를 보존했다. 전체검사를 반복하지 않는다.
+- 측정/보존: 전체394파일/소스292·14,414LOC/제품206·8,675LOC, 타입순환0/runtime0, 중복6행window42(유지), feedback렌더/타입2→1. clientJSgzip340827→337706B, 65화면 API요청175→175. 보호184파일/Manifest55·API36 동일. 실제DB public15테이블 RLS/anon·authenticated 테이블·컬럼 직접권한0, 테이블권한/함수/트리거/Storage 설정지문 기준과 동일. 운영쓰기0.
+- 문서/결과까지 233c6b4로 push했고 PR10 https://github.com/tacona1016/project203/pull/10 OPEN·리뷰 가능/미병합. 최초 CI47711770560 SUCCESS, Preview dpl_6RvFaw5auoV2FdgGxkmHf1FCfsGw READY/동일SHA. 현재 제품HEAD7f10565, 이후 문서-only 커밋은 제품 소스가 같고 최신 Checks는 PR10에서 확인한다.
+- Preview 제한: 필수5변수 모두production 전용임을 metadata(decrypt=false)로 확인, `/access`503/service_configuration은 기존 fail-closed 동작이다. 비회원 API3개401, Production `/access`200 확인. 환경값·범위·보호설정 변경0, Preview 실제회원 E2E는 NOT TESTED로 RESULT/PR에 명시했다. 추가 기능/환경 수정 없이 사용자 코드 검토 대상으로 남긴다.
+- 다음은 사용자 PR 검토와 별도 병합/Production 결정이다. 개발 목표의 코드·로컬검증은 완료했으므로 다시 구현하거나 전수 테스트를 반복하지 않는다. DB·설정·회원 데이터·Storage·migration·환경변수·Production 배포/병합0. 실제운영/독립DB·Storage E2E와 Safari·OS쿠키디스크 복구는 미검증으로 구분한다. 후속 문서-only HEAD의 CI/Preview 상태만 마지막으로 확인한다.
+- QA 산출물은 `.verification/refactoring/`에 보존한다. 초기 calibration 실패는 시각/UUID·React stream/자동 ID/native pageshow 비결정성으로 분리했고, 원본 main을 격리 fixture에 재생한 최종 비교는 통과했다. 최종 검증은 현재 ESM golden-clock 경로와 최신 UI를 함께 검사한다.
+
+## 2026-12-06 — Behavior-preserving refactoring 기준선 확보 중
+
+- 목표: 모든 기능/UI/API/인증/데이터를 보존하는 저위험 구조 정리. 브랜치 `refactor/codebase-structure-cleanup`, worktree `C:\project203\.verification\refactor-codebase`, base/main `64af90bc`. 기존 board-feature-branch 백업 dirty 7파일 및 root 작업/QA를 보존했다.
+- 최신 읽기 확인: main64af90bc / Production `dpl_3CsjSMoQDkWMKVYe9kc9npvt4nw9` READY·SHA/alias 일치. 알림3테이블 존재, enabled=true, 최초 activated_at `2026-12-01 09:33:24.992748+00`, 공개분기2026-q4. 아래 11월 기록의 미배포/미활성화 상태는 역사다. 이번 작업은 운영 DB DML/DDL/RPC/설정/Storage/Secret/Production 변경0.
+- 완료: npm ci, conflict/publication, 기존unit136/136, typecheck/lint오류0·기존경고1, build, test:integration PASS. 새 날짜 경계 회귀2개는 기존 코드에서 PASS. 파일382/소스284·14,040행/제품202·8,654행, 타입 SCC1/runtime SCC0. AUDIT/PLAN/INVENTORY와 audit 스크립트·localhost 전용 Golden Master harness 준비.
+- 기준선 browser 첫 시도: compact HOME 순서가 독립 Suspense 렌더 완료 전에 실행되어 실패. 제품 변경 전 재현. assertion은 유지하고 project/notice loading 종료를 기다리도록 tests/integration/compact-browser.mjs만 보완, 재실행 중. 최초 실패 log 보존. 원인 불명 실패를 무시하지 않는다.
+- 후속 완료: 표준 browser/production PASS, 추가 unit138/138·lint PASS. 알림 최초 추가 실행의 300ms 기반 in-flight 검사가 실패하여 실제 요청을 latch로 유지하는 테스트로 보완, 동일 gets===1 assertion 및 API6그룹/Playwright48검사 PASS. 알림 제품 코드 무변경. HOME/알림 테스트 대기 보완은 각각 독립 커밋했다. 최초 실패 로그 보존.
+- Golden Master record PASS: 계약57건/13경로×5너비65화면, 오류0. .verification/refactoring/golden-before에 합성 DOM/PNG/요청 수 기준선 보존. 쿠키/토큰 값 저장0. 모든 기준선이 통과했으므로 다음 제품 변경을 시작할 수 있다.
+- Phase1 날짜3함수 이동/6개 import 정리 구현 중: 원본 AST 본문 동일, unit138/typecheck/lint PASS. 아직 제품 커밋하지 않았다. 첫 Golden 비교의 계약57건은 동일하나 동적 시각 mask 가장자리10px/집계 시각·React stream 주석/자동 ID·native pageshow 타이밍이 달랐다. 초기 before/after/실패 로그를 golden-initial-*에 보존. 제품 회귀로 무시하지 않고 비결정성만 구체적으로 제어하는 비교 harness를 보완했다. 정확한 main SHA의 제품 파일을 fixture copy에만 재생하는 --baseline-ref를 추가해 기준선을 재수집/비교 중이다. PLAN에 정규화 범위를 기록했다.
+- Phase1 완료: 명시한 합성 시각/UUID·정상 stream marker·연결을 보존한 자동 ID·native pageshow 제어 후 원본main 재생 기준과 날짜 변경본의 계약57/65화면 DOM·PNG·너비·API 요청 수가 모두 동일(PASS), 오류0. `.verification/refactoring/phase1-golden-report.json` 보존. 최초 calibrations도 보존했다. date3함수 본문은 원본과 AST 동일, 기존 export 보존. 비교 도구는 독립 커밋했으며 날짜 변경도 별도 커밋한다. 다음은 타입 순환 제거다.
+- Phase2a 완료: DatabaseId의 string|number를 독립 타입 파일로 옮기고 기존 supabase/types export를 재수출했다. BOARD 타입의 역방향 의존성만 제거, 타입 SCC1→0/runtime SCC0, client→server-only 위반0. unit138/typecheck/lint PASS. 런타임 코드를 바꾸지 않는 독립 커밋 후 BOARD 결과 mapper의 소유권만 옮긴다.
+- Phase2b 완료: boardFeatureResult를 board/result로 옮기고 기존 engagement export를 유지했다. 이미지가 좋아요 module을 거치지 않고 결과 모듈을 직접 참조한다. 함수 본문/모든 상태코드·메시지·null 판단/인증·RPC 호출은 원본 그대로다(AST 동일). unit138/typecheck/lint/test:integration PASS. 회원·권한·게시글/댓글/좋아요/사진500KB/기존사진/복구/투표·프로젝트 합성HTTP 회귀 완료. 다음은 동일 feedback p와 타입의 공유다.
+- 다음: 기준선 완료 후 focused 커밋 → 날짜 함수 배치, DatabaseId 타입 순환 제거, BOARD mapper 배치, 동일 feedback UI 공유를 각각 검증/커밋. 마지막 전체 회귀/Golden compare/측정/RESULT → push/PR/CI/Preview. 병합/Production/migration은 범위 밖. 실제 PostgreSQL/RLS/Storage/실회원 운영 E2E와 합성 검증을 구분한다.
+- Playwright core는 기존 ignored `.verification/board-feature-branch/.verification/tools/playwright-core/package/index.mjs`를 테스트 프로세스의 PLAYWRIGHT_MODULE로 지정한다. 비밀번호·키·쿠키 값·실제 회원 데이터는 산출물에 기록하지 않는다.
+
 ## 2026-11-30 — 알림 검증 완료, PR/Preview 준비
 
 - 미완료였던 API 혼합원천 계약, 표준 test:integration/test:browser 모두 PASS. Notification Playwright48항목/6뷰포트 Production-mode PASS. 실제PG17.11 TEMP+전체ROLLBACK 검증 최종PASS: service_role 실제 INSERT→Trigger→GET→read까지 확인, 앱설정UPDATE/알림DELETE 불허. 기존default grant를 명시철회 후 최소권한만부여. 설정행SELECT FOR SHARE는UPDATE권한을요구하므로 제거해권한확대없이해결. 새Source문장에서 관찰한enabled가활성화기준.

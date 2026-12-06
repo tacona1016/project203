@@ -5,8 +5,8 @@ import { getParticipation, submitTextResponse, SiteApiError } from "@/lib/site-a
 import { validateTextResponse } from "@/lib/polls";
 import type { PollData, PollParticipation } from "@/lib/supabase/types";
 import { useParticipant } from "./ParticipantProvider";
+import { BallotFeedback, type BallotFeedbackState as Feedback } from "./BallotFeedback";
 
-type Feedback = { tone: "success" | "error" | "uncertain"; message: string };
 export function TextBallot({ data, onRefresh }: { data: PollData; onRefresh: () => Promise<boolean> }) {
   const { participant, invalidateParticipant } = useParticipant();
   const [participation, setParticipation] = useState<PollParticipation | null>(null);
@@ -112,7 +112,7 @@ export function TextBallot({ data, onRefresh }: { data: PollData; onRefresh: () 
           {editing && <button type="button" className="text-link" disabled={pending || checking} onClick={() => setEditing(false)}>취소</button>}
         </div>
       </form>}
-    <p className={feedback ? "vote-feedback" : "sr-only"} data-tone={feedback?.tone ?? "idle"} role={feedback?.tone === "error" ? "alert" : "status"} aria-live={feedback?.tone === "error" ? "assertive" : "polite"} aria-atomic="true">{feedback?.message ?? ""}</p>
+    <BallotFeedback feedback={feedback} />
     {(uncertain || (!participation && !!feedback)) && <button type="button" className="text-link mt-4" disabled={pending || checking} onClick={checkState}>{checking ? "응답 상태 확인 중..." : "응답 상태 확인"}</button>}
   </div>;
 }

@@ -44,6 +44,7 @@ http://localhost:3000 에서 이름과 개인 비밀번호로 로그인합니다
 - `components/access/`: 회원 로그인, 관리자 인증, 로그아웃
 - `lib/auth/`: 회원 자격 검증, 서명 세션, 관리자 권한
 - `lib/supabase/`: server-only 클라이언트, 조회·등록과 타입
+- `lib/date-time.ts`, `lib/database-id.ts`: 도메인 공통 날짜 함수와 ID 타입; 기존 import 경로도 재수출로 호환 유지
 - `lib/board/`, `components/board/`: 게시판·공지·댓글·작성자 권한
 - `data/quarters.ts`: Home·Archive·Polls·Admin이 공유하는 분기 메타데이터
 - `supabase/migrations/`: 기존 데이터를 보존하는 DB 변경 이력
@@ -57,7 +58,7 @@ http://localhost:3000 에서 이름과 개인 비밀번호로 로그인합니다
 4. 준비 중인 분기는 `presentationPublished: false`로 등록합니다. Polls/Admin에서는 사용할 수 있지만 발표자료 링크와 직접 접근은 열리지 않습니다.
 5. MDX가 준비되면 `presentationPublished: true`로 바꿉니다. `npm.cmd run check:presentations`와 build로 실제 파일을 확인한 뒤 Home·Archive·모바일을 확인합니다.
 
-Presentation 내용은 Git + MDX로 관리하며 DB에 넣지 않습니다. Polls의 Current는 최신 등록 분기, Home의 Latest Presentation은 공개된 발표자료 중 최신 분기입니다. 현재 Q4는 공개 상태이며 12장과 하단 발표 댓글을 유지합니다.
+Presentation 내용은 Git + MDX로 관리하며 DB에 넣지 않습니다. Polls의 Current는 최신 등록 분기, Home의 Latest Presentation은 공개된 발표자료 중 최신 분기입니다. 현재 Q4는 공개 상태이며 기존 12장과 설문 결과 요약 1장, 총 13장과 하단 발표 댓글을 유지합니다.
 
 HOME의 간단한 현황은 `data/project-status.ts`에서 관리합니다. 현재는 실제 진행 상황이 미정이므로 `null`로 두고 미정 안내만 표시합니다. 단계·다음 행동·기준일이 합의된 뒤 값을 입력합니다.
 
@@ -94,7 +95,7 @@ HOME 공지·목표 로드맵, 발표자료 목차·발표 모드, 투표 필터
 
 이번 회원 인증 통합에는 **DB migration이나 seed 재실행이 필요 없습니다.** 기존 participant UUID, 투표, 댓글, 게시글, RLS와 서버 전용 RPC를 유지합니다. 운영 DB에서 schema/seed/과거 migration을 반복 실행하지 마세요. 기존 설치 SQL과 TEST DB 회귀 SQL은 `supabase/`에 보관합니다.
 
-개인 사진은 `private-assets/site/home`, `board`, `shared`에 개발자가 직접 넣습니다. 파일이 없어도 동작합니다. 인증된 이미지 Route Handler만 사진을 제공합니다. 웹 업로드·Storage·이미지 DB는 없습니다. [이미지 관리 방법](private-assets/README.md)을 따르세요.
+장식용 개인 사진은 `private-assets/site/home`, `board`, `shared`에 개발자가 직접 넣습니다. 파일이 없어도 동작하며 인증된 이미지 Route Handler만 사진을 제공합니다. 이 파일 기반 사진과 별도로 BOARD/POLLS 첨부 사진은 회원·관리자 권한을 검사하는 API와 Private Storage를 사용합니다. [장식용 이미지 관리](private-assets/README.md), [BOARD 첨부 사진](docs/BOARD_LIKES_IMAGES_IMPLEMENTATION.md), [투표 첨부 사진](docs/POLL_IMAGES_IMPLEMENTATION.md)을 따르세요.
 
 ## 검증
 
@@ -112,6 +113,8 @@ npm.cmd run test:production
 단위 테스트는 Node 기본 runner를 사용합니다. 통합 검사는 운영 DB·비밀번호를 사용하지 않고 소스 복사본과 가짜 Supabase HTTP 서버를 사용합니다. 3100/3102/3103 포트가 비어 있어야 합니다. 브라우저 검사는 Chrome이 필요하며 필요하면 BROWSER_BIN으로 실행 파일을 지정합니다. 결과·사진은 Git에서 제외된 `.verification/`에 저장됩니다. 실제 PostgreSQL/RLS 검증과 Vercel 배포 검증을 대신하지 않습니다.
 
 ## Vercel 반영
+
+구조 리팩터링의 근거와 검증은 [감사](docs/REFACTORING_AUDIT.md), [계획](docs/REFACTORING_PLAN.md), [결과](docs/REFACTORING_RESULT.md)에 기록합니다. `node scripts/audit-refactoring.mjs`로 파일/LOC/의존성 측정을 재실행할 수 있습니다.
 
 새 버전 검토·테스트 → Preview 확인 → 승인 후 Production 반영 순서로 진행합니다. 필수 환경변수 5개는 위 표와 같으며 이름을 바꾸거나 비밀번호를 초기화하지 않습니다. DB 변경이 필요한 버전은 해당 migration과 앱의 적용 순서를 먼저 확인합니다.
 

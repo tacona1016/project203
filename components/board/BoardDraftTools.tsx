@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { boardDraftKey, createBoardDraft, readBoardDraft, type BoardDraft } from "@/lib/board/draft";
 import type { BoardInput } from "@/lib/board/types";
-import { formatKoreanDate } from "@/lib/polls";
+import { formatKoreanDate } from "@/lib/date-time";
 
 export function BoardDraftTools({ owner, scope, value, onRestore, committed }: { owner: string; scope: string; value: BoardInput; onRestore: (draft: BoardInput) => void; committed: { readonly current: boolean } }) {
   const key = boardDraftKey(owner, scope);

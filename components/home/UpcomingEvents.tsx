@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getUpcomingProjectEvents, projectEventHref, type ProjectEvent } from "@/data/project-plan";
-import { formatKoreanDate } from "@/lib/polls";
+import { formatKoreanDate } from "@/lib/date-time";
 
 export function UpcomingEvents({ entries }: { entries?: readonly ProjectEvent[] } = {}) {
   const events = getUpcomingProjectEvents(entries);

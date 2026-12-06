@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getProjectHome } from "@/lib/project/data";
 import type { HomeNotice } from "@/lib/project/model";
-import { formatKoreanDate } from "@/lib/polls";
+import { formatKoreanDate } from "@/lib/date-time";
 
 export async function HomeBoardUpdates() {
   const home = await getProjectHome();

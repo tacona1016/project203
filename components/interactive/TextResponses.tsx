@@ -1,5 +1,5 @@
 import type { TextResponse } from "@/lib/supabase/types";
-import { formatKoreanDate } from "@/lib/polls";
+import { formatKoreanDate } from "@/lib/date-time";
 
 export function TextResponses({ responses }: { responses: TextResponse[] }) {
   return <section className="text-responses min-w-0" aria-label="주관식 응답 결과">

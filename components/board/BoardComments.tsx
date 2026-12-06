@@ -3,7 +3,7 @@ import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { boardRequest } from "@/lib/board/client";
 import { boardCommentInput, boardTextLength, BOARD_COMMENT_PAGE_SIZE, BOARD_LIMITS } from "@/lib/board/validation";
-import { formatKoreanDate } from "@/lib/polls";
+import { formatKoreanDate } from "@/lib/date-time";
 import type { BoardComment } from "@/lib/board/types";
 import type { DatabaseId } from "@/lib/supabase/types";
 import { useBoard } from "./BoardProvider";

@@ -1,5 +1,8 @@
 import type { PollRecord, PollInput, PollSummary } from "./supabase/types";
 import { parseChoiceLimit } from "./poll-choice-limit.ts";
+import { formatKoreanDate, fromSeoulInput } from "./date-time.ts";
+
+export { formatKoreanDate, fromSeoulInput, toSeoulInput } from "./date-time.ts";
 
 export const POLL_STATUS_LABELS = { ACTIVE: "진행 중", UPCOMING: "투표 예정", CLOSED: "투표 종료", HIDDEN: "숨김" };
 
@@ -9,26 +12,9 @@ export function formatPollQuarter(slug: string) {
   return /^\d{4}-q[1-4]$/.test(slug) ? slug.replace("-q", " Q") : slug;
 }
 
-export function formatKoreanDate(value: string) {
-  return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(value));
-}
-
 export function votingPeriod(poll: Pick<PollRecord, "voting_starts_at" | "voting_ends_at">) {
   if (!poll.voting_starts_at && !poll.voting_ends_at) return "상시 투표";
   return `${poll.voting_starts_at ? formatKoreanDate(poll.voting_starts_at) : "시작 제한 없음"} → ${poll.voting_ends_at ? formatKoreanDate(poll.voting_ends_at) : "마감 없음"} (한국 시간)`;
-}
-
-export function toSeoulInput(value: string | null) {
-  if (!value) return "";
-  return new Date(new Date(value).getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 16);
-}
-
-export function fromSeoulInput(value: unknown): string | null {
-  if (value === "" || value === null || value === undefined) return null;
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) throw new Error("날짜와 시간을 확인해주세요.");
-  const date = new Date(value + ":00+09:00");
-  if (!Number.isFinite(date.getTime()) || toSeoulInput(date.toISOString()) !== value) throw new Error("올바른 날짜와 시간을 입력해주세요.");
-  return date.toISOString();
 }
 
 // Shared validation is repeated on the server before the transactional RPC.
