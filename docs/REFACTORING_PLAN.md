@@ -29,7 +29,9 @@
 
 최종: conflict/publication, npm test/typecheck/lint/build, test:integration/browser/production, 알림 합성 API·Playwright, 투표 사진/생성/선택 제한 focused 검사를 실행한다. 기존 assertion/테스트는 삭제·skip하지 않는다.
 
-Golden Master는 기존 member-auth의 localhost 합성 setup만 사용한다. `--production --refactoring-golden`과 `REFACTOR_GOLDEN_MODE=record|compare`로 실행한다. 설치된 Playwright core 경로는 테스트 프로세스의 `PLAYWRIGHT_MODULE`에 지정할 수 있다. 320/390/768/1440/1920px와 13경로의 DOM/PNG/너비/API 요청을 대조한다. 서버 시각/무작위 알림 ID/React 자동 ID만 명시 정규화하고, 스크린샷은 동적 `<time>`만 mask한다. 실제 댓글 anchor/회원 식별·순서/권한/수치는 보존한다. 쿠키 값/토큰/실제 데이터/브라우저 저장소는 저장하지 않는다.
+Golden Master는 기존 member-auth의 localhost 합성 setup만 사용한다. `--production --refactoring-golden`과 `REFACTOR_GOLDEN_MODE=record|compare`로 실행한다. record에 `--baseline-ref=64af90bcf99063e18eeca76aa66da2dcc72c1eab`을 추가하면 Git의 정확한 기준 제품 파일을 합성 복사본에만 덮어써 재생한다. 실제 checkout/환경 파일/사용자 데이터는 바꾸지 않는다. 설치된 Playwright core 경로는 테스트 프로세스의 `PLAYWRIGHT_MODULE`에 지정할 수 있다. 320/390/768/1440/1920px와 13경로의 DOM/PNG/너비/API 요청을 대조한다.
+
+비결정성 조사에서 같은 DOM의 시각 mask 경계 10픽셀, 발표 집계 시각, Suspense transport 주석, React 자동 ID, hydration 전후 native pageshow의 차이를 확인했다. 두 합성 protocol 서버에만 `golden-clock.mjs`를 preload하여 생성/수정 시각과 유효한 합성 UUID를 고정한다. 같은 시각의 UUID 동점도 제어하되 원본 정렬을 그대로 실행한다. Next·회원 토큰·브라우저 타이머에는 적용하지 않는다. 비교는 합성 wall-time 라벨만 고정하고(정적 공개일은 보존), UUID 알림 ID/정상 전송용 React 주석/자동 ID만 정규화한다. 오류·대기 상태 주석은 제거하지 않는다. 자동 ID의 고유성과 label/ARIA 연결 관계는 일관된 ID mapping으로 보존한다. 정적 캡처에서 native focus/pageshow만 제어한 뒤 hydration 후 명시적 pageshow 1회를 보내 요청 수를 비교한다. 실제 focus/가시성/300초/읽음/로그아웃은 제어하지 않는 별도 browser/알림48검사로 검증한다. 실제 댓글 anchor/회원 식별·순서/권한/수치는 보존한다. 쿠키 값/토큰/실제 데이터/브라우저 저장소는 저장하지 않는다. 최초 캡처/실패 산출물도 ignored 경로에 보존한다.
 
 측정 도구는 모든 비ignored tracked/untracked 파일을 읽으므로 기준/최종의 측정 시점을 명시한다. 제품과 검증 도구 LOC를 분리하고, 6행 중복 window는 겹침 포함 기준을 유지한다. Route Manifest는 경로/매핑을 비교한다. 서버 전용 경계는 타입 import 소거와 build의 secret canary 검사로 보강한다.
 

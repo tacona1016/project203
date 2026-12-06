@@ -5,7 +5,7 @@ import path from "node:path";
 import ts from "typescript";
 
 const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], { encoding: "utf8" }).split("\0").filter(Boolean).sort();
-const sources = files.filter(f => /\.(ts|tsx|mjs|js|jsx|mdx|css)$/.test(f) && !f.startsWith("docs/"));
+const sources = files.filter(f => /\.(ts|tsx|mjs|cjs|js|jsx|mdx|css)$/.test(f) && !f.startsWith("docs/"));
 const product = f => /^(app|components|lib|data)\//.test(f) || ["proxy.ts", "mdx-components.tsx", "next.config.mjs", "postcss.config.mjs"].includes(f);
 const inventory = files.map(file => {
   const bytes = readFileSync(file), text = bytes.toString("utf8");
@@ -73,11 +73,24 @@ function cycles(g) {
 }
 const sourceRows = inventory.filter(x => sources.includes(x.file));
 const totals = rows => ({ files: rows.length, loc: rows.reduce((n, r) => n + r.lines, 0), average: Number((rows.reduce((n, r) => n + r.lines, 0) / rows.length).toFixed(2)) });
+const clientEntries = sources.filter(file => /^\s*["']use client["']/.test(readFileSync(file, "utf8")));
+const clientBoundaryViolations = [];
+for (const entry of clientEntries) {
+  const visited = new Set();
+  function visit(file, chain) {
+    if (visited.has(file)) return;
+    visited.add(file);
+    if (/import\s*["']server-only["']/.test(readFileSync(file, "utf8"))) clientBoundaryViolations.push([...chain, file]);
+    for (const next of runtime.get(file) ?? []) visit(next, [...chain, file]);
+  }
+  visit(entry, []);
+}
 const report = {
   sha: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(), node: process.version,
   trackedAndUnignoredFiles: files.length, source: totals(sourceRows), product: totals(sourceRows.filter(x => product(x.file))),
   largest: [...sourceRows].sort((a, b) => b.lines - a.lines).slice(0, 10).map(({ file, lines }) => ({ file, lines })),
   cycles: cycles(graph), runtimeCycles: cycles(runtime),
+  clientEntries, clientBoundaryViolations,
   duplicateSixLineWindows: [...duplicateWindows.values()].filter(rows => new Set(rows.map(x => x.file)).size > 1),
   staticUnreferencedExportCandidates: exports.filter(e => !(incoming.get(e.file) ?? []).some(r => r.names.includes("*") || r.names.includes(e.name))),
   modules: [...graph].map(([file, dependencies]) => ({ file, dependencies: [...new Set(dependencies)], runtimeDependencies: [...new Set(runtime.get(file))], exports: exports.filter(e => e.file === file).map(e => e.name) })),

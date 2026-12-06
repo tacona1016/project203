@@ -2,8 +2,9 @@
 import assert from "node:assert/strict";
 import { cp, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { openSync, closeSync } from "node:fs";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { createMemberToken } from "../../lib/auth/member-token.ts";
 import { signSession, SESSION_DURATION } from "../../lib/auth/token.ts";
 
@@ -50,6 +51,19 @@ try {
   for (const port of [3100, 3102, 3103]) { let used = false; try { await fetch(`http://127.0.0.1:${port}`, { signal: AbortSignal.timeout(500) }); used = true; } catch {} assert.equal(used, false, `Port ${port} must be free`); }
   await mkdir(root, { recursive: true });
   for (const name of ["app", "components", "data", "lib", "public", "scripts", "proxy.ts", "mdx-components.tsx", "next.config.mjs", "tsconfig.json", "package.json", "postcss.config.mjs", "next-env.d.ts"]) await cp(name, path.join(root, name), { recursive: true });
+  const baseline = process.argv.find(value => value.startsWith("--baseline-ref="))?.slice("--baseline-ref=".length);
+  if (baseline) {
+    assert(process.argv.includes("--refactoring-golden") && /^[a-f0-9]{40}$/.test(baseline), "Baseline overlays are restricted to a golden fixture and an exact SHA");
+    // Replay tracked product files in the isolated copy only. Never switch or
+    // reset the contributor's checkout, and never copy an env file or user data.
+    const names = execFileSync("git", ["ls-tree", "-r", "--name-only", "-z", baseline, "--", "app", "components", "data", "lib", "public", "scripts", "proxy.ts", "mdx-components.tsx", "next.config.mjs", "tsconfig.json", "package.json", "postcss.config.mjs"], { encoding: "utf8" }).split("\0").filter(Boolean);
+    for (const name of names) {
+      const destination = path.resolve(root, name);
+      assert(destination.startsWith(root + path.sep), "Baseline path must stay inside the fixture");
+      await mkdir(path.dirname(destination), { recursive: true });
+      await writeFile(destination, execFileSync("git", ["show", `${baseline}:${name}`]));
+    }
+  }
   // Force Next's real 404 boundary on a public login request in this copy only.
   const accessFile = path.join(root, "app/access/page.tsx");
   await writeFile(accessFile, (await readFile(accessFile, "utf8")).replace('{ redirect }', '{ redirect, notFound }')
@@ -97,7 +111,8 @@ export default async function Page(){await requireAccessSession("/fixture-projec
       for (const canary of [secret, aPassword, bPassword, shared, env.ADMIN_PASSWORD, env.SUPABASE_SECRET_KEY]) assert.equal(source.includes(canary), false, "Server secret canary must not appear in a browser chunk");
     }
   }
-  child(["tests/fixtures/polls-server.mjs"]); child(["tests/fixtures/board-server.mjs"]);
+  const fixtureClock = process.argv.includes("--refactoring-golden") ? ["--import", pathToFileURL(path.resolve("tests/fixtures/golden-clock.mjs")).href] : [];
+  child([...fixtureClock, "tests/fixtures/polls-server.mjs"]); child([...fixtureClock, "tests/fixtures/board-server.mjs"]);
   await ready("http://127.0.0.1:3102/_test"); await ready("http://127.0.0.1:3103/_test"); await start();
   if (process.argv.includes("--refactoring-golden")) {
     const { runRefactoringGolden } = await import("./refactoring-golden.mjs");
