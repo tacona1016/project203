@@ -71,8 +71,17 @@ export async function runNotificationBrowser({base,id,aPassword,bPassword,adminP
   }
   await page.locator('.notification-bell:visible').click();await page.locator('h1:visible').click();check('Outside click closes dropdown',!(await page.locator('.notification-panel').count()));
   // Simultaneous focus/open events share one in-flight request.
-  let gets=0;await page.route('**/api/notifications',async route=>{gets++;await pause(300);await route.continue();});
-  await page.evaluate(()=>{window.dispatchEvent(new Event('focus'));window.dispatchEvent(new Event('focus'));});await page.locator('.notification-bell:visible').click();await pause(600);check('Concurrent refreshes deduplicate in-flight fetch',gets===1);await page.keyboard.press('Escape');await page.unroute('**/api/notifications');
+  await page.waitForLoadState('networkidle');
+  let gets=0,release,started;
+  const held=new Promise(resolve=>{release=resolve;}),observed=new Promise(resolve=>{started=resolve;});
+  await page.route('**/api/notifications',async route=>{gets++;started();await held;await route.continue();});
+  try {
+   await page.evaluate(()=>{window.dispatchEvent(new Event('focus'));window.dispatchEvent(new Event('focus'));});await observed;
+   await page.locator('.notification-bell:visible').click();await pause(100);
+   check('Concurrent refreshes deduplicate in-flight fetch',gets===1);
+   const finished=page.waitForResponse(response=>new URL(response.url()).pathname==='/api/notifications'&&response.request().method()==='GET');
+   release();await finished;
+  } finally {release();await page.keyboard.press('Escape');await page.unroute('**/api/notifications');}
   // Controlled browser visibility + virtual clock tests the actual interval, without a five-minute wait.
   await page.clock.install();await page.goto(base+'/board');await pause(500);let polls=0;page.on('request',req=>{if(new URL(req.url()).pathname==='/api/notifications')polls++;});
   await page.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,get:()=> 'hidden'});document.dispatchEvent(new Event('visibilitychange'));});
