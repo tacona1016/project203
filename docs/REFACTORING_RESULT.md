@@ -127,5 +127,7 @@ auth/notifications/DB SQL/MDX 13장/프레젠테이션 분석과 테마/CSS/공�
 
 - 브랜치: `refactor/codebase-structure-cleanup`.
 - 제품 최종 커밋: `7f10565`; 문서/검증 최종 HEAD는 제출 PR을 기준으로 확인한다.
-- PR / GitHub CI / Vercel Preview: 아직 생성 전. 최종 로컬 검증 완료 후 생성/확인한다.
+- PR: [#10](https://github.com/tacona1016/project203/pull/10), OPEN·리뷰 가능, 미병합.
+- 최초 원격 검증 HEAD `233c6b48ff87e4349ee9b2ff8e41ced9bbce84a7`: [GitHub CI 47711770560](https://github.com/tacona1016/project203/actions/runs/47711770560) SUCCESS. 후속 문서 커밋은 제품 소스가 동일하며 최종 HEAD의 검증은 [PR Checks](https://github.com/tacona1016/project203/pull/10/checks)를 따른다.
+- [Vercel Preview](https://project203-git-refactor-codebase-structure-cleanup-project203.vercel.app) READY. 최초 배포 `dpl_6RvFaw5auoV2FdgGxkmHf1FCfsGw`/SHA233c6b4 일치. 필수 환경변수5개는 모두 production 전용(이름/적용범위 metadata만 조회)이라 `/access`는 `503/service_configuration`을 반환한다. 비회원 API3개는401, 실제 Production 로그인 화면은200이다. 기존 인증코드와 환경설정을 유지했으며 **Preview 회원 화면 E2E는 NOT TESTED**다. 환경값/적용범위를 바꿔 통과시키지 않았다.
 - Production: 원래 `64af90bc`/`dpl_3CsjSMoQDkWMKVYe9kc9npvt4nw9` READY를 유지한다. 병합·운영 적용은 사용자 검토 후 별도 결정한다.

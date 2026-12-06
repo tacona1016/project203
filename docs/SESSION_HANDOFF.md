@@ -1,6 +1,6 @@
 # 세션 인계
 
-## 2026-12-07 — 재개 확인, Phase3 최종 회귀와 PR 남음
+## 2026-12-07 — 리팩터링/전수 로컬 회귀 완료, PR10 리뷰 가능
 
 - 원래 목표(기능/UI/API/인증/데이터를 보존하는 구조 리팩터링)를 그대로 이어간다. 실제 작업 위치 `.verification/refactor-codebase`, 브랜치 `refactor/codebase-structure-cleanup`, 재개 시 HEAD `adf463d`. 이전 테스트 보완·감사/계획/inventory·날짜 모듈·타입 순환 제거·BOARD 결과 모듈까지 7개 커밋 완료를 Git과 소스에서 확인했다. 완료 구현/기준선은 다시 만들지 않는다.
 - 재개 당시 diff의 차이: 인계 직후 Phase3 구현이 추가되어 PollForm/TextBallot의 동일 Feedback 타입과 p를 새 BallotFeedback으로 공유한 3파일이 미커밋이었다. 검증 후 **7f10565**로 커밋했다. hooks/state/refs/이벤트/문구/CSS 변경 없이 렌더만 추출했다. README의 13장/Private Storage 설명과 NOTIFICATION_SYSTEM의 운영 상태 정정은 Phase4 문서 커밋으로 분리한다.
@@ -9,7 +9,9 @@
 - 최신 GitHub main은 다시 fetch하여 `64af90bcf99063e18eeca76aa66da2dcc72c1eab` 동일. Vercel Production `dpl_3CsjSMoQDkWMKVYe9kc9npvt4nw9` READY/같은SHA/alias 일치, Supabase 알림3테이블/enabled=true/activated_at `2026-12-01 09:33:24.992748+00`/공개2026-q4 유지. 모두 읽기 전용 확인했다. 기존 board-feature-branch HEAD029c901와 백업 dirty7파일도 그대로다.
 - 최종 로컬15단계 전부 PASS: conflict/publication/unit138/type/lint/build/Golden57·65/integration/browser/production/notifications6그룹·48/poll-images/poll-create/choice-limit/presentation-release. source변경은 여기서 종료했다. `.verification/refactoring/final-checks.json` 및 final-*-report를 보존했다. 전체검사를 반복하지 않는다.
 - 측정/보존: 전체394파일/소스292·14,414LOC/제품206·8,675LOC, 타입순환0/runtime0, 중복6행window42(유지), feedback렌더/타입2→1. clientJSgzip340827→337706B, 65화면 API요청175→175. 보호184파일/Manifest55·API36 동일. 실제DB public15테이블 RLS/anon·authenticated 테이블·컬럼 직접권한0, 테이블권한/함수/트리거/Storage 설정지문 기준과 동일. 운영쓰기0.
-- 남음: RESULT/AUDIT·README/운영상태 문서 최종 커밋 → push/PR/CI/Preview. 현재 제품HEAD7f10565. DB·설정·회원 데이터·Storage·migration·환경변수·Production 배포/병합은 변경하지 않는다. 실제운영/독립DB·Storage E2E와 Safari·OS쿠키디스크 복구는 미검증으로 구분한다.
+- 문서/결과까지 233c6b4로 push했고 PR10 https://github.com/tacona1016/project203/pull/10 OPEN·리뷰 가능/미병합. 최초 CI47711770560 SUCCESS, Preview dpl_6RvFaw5auoV2FdgGxkmHf1FCfsGw READY/동일SHA. 현재 제품HEAD7f10565, 이후 문서-only 커밋은 제품 소스가 같고 최신 Checks는 PR10에서 확인한다.
+- Preview 제한: 필수5변수 모두production 전용임을 metadata(decrypt=false)로 확인, `/access`503/service_configuration은 기존 fail-closed 동작이다. 비회원 API3개401, Production `/access`200 확인. 환경값·범위·보호설정 변경0, Preview 실제회원 E2E는 NOT TESTED로 RESULT/PR에 명시했다. 추가 기능/환경 수정 없이 사용자 코드 검토 대상으로 남긴다.
+- 다음은 사용자 PR 검토와 별도 병합/Production 결정이다. 개발 목표의 코드·로컬검증은 완료했으므로 다시 구현하거나 전수 테스트를 반복하지 않는다. DB·설정·회원 데이터·Storage·migration·환경변수·Production 배포/병합0. 실제운영/독립DB·Storage E2E와 Safari·OS쿠키디스크 복구는 미검증으로 구분한다. 후속 문서-only HEAD의 CI/Preview 상태만 마지막으로 확인한다.
 - QA 산출물은 `.verification/refactoring/`에 보존한다. 초기 calibration 실패는 시각/UUID·React stream/자동 ID/native pageshow 비결정성으로 분리했고, 원본 main을 격리 fixture에 재생한 최종 비교는 통과했다. 최종 검증은 현재 ESM golden-clock 경로와 최신 UI를 함께 검사한다.
 
 ## 2026-12-06 — Behavior-preserving refactoring 기준선 확보 중
