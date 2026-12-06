@@ -13,6 +13,9 @@ const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const secret = "fixture-only-member-signing-key-with-at-least-32-bytes";
 const aPassword = '  fixture-A-$!#"\\-password  ', bPassword = "fixture-B-distinct-password", shared = "fixture-shared-password";
 const mapping = { [id(1)]: aPassword, [id(2)]: bPassword, [id(3)]: shared, [id(4)]: shared, [id(5)]: "1", [id(6)]: "", [id(8)]: "x".repeat(2048) };
+// The comparative suite checks ten distinct synthetic member identities. Keep
+// the original malformed/missing credential fixtures unchanged for every other run.
+if (process.argv.includes("--refactoring-golden")) for (let n = 3; n <= 10; n++) mapping[id(n)] = `golden-only-member-${n}`;
 const env = { ...process.env, NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:3103", SUPABASE_SECRET_KEY: "fixture-only-backend-key",
   SITE_SESSION_SECRET: secret, BOARD_PARTICIPANT_PASSWORDS: JSON.stringify(mapping), ADMIN_PASSWORD: "fixture-only-admin-password" };
 delete env.SITE_ACCESS_PASSWORD;
@@ -96,7 +99,10 @@ export default async function Page(){await requireAccessSession("/fixture-projec
   }
   child(["tests/fixtures/polls-server.mjs"]); child(["tests/fixtures/board-server.mjs"]);
   await ready("http://127.0.0.1:3102/_test"); await ready("http://127.0.0.1:3103/_test"); await start();
-  if (process.argv.includes("--notifications") || process.argv.includes("--notifications-ui")) {
+  if (process.argv.includes("--refactoring-golden")) {
+    const { runRefactoringGolden } = await import("./refactoring-golden.mjs");
+    await runRefactoringGolden({ base, id, aPassword, bPassword, memberPasswords: mapping, adminPassword: env.ADMIN_PASSWORD });
+  } else if (process.argv.includes("--notifications") || process.argv.includes("--notifications-ui")) {
     const a=new Browser(),b=new Browser(),anonymous=new Browser();await a.login(1,aPassword);await b.login(2,bPassword);
     const {runNotificationChecks}=await import("./notifications.mjs");
     if(!process.argv.includes("--notifications-ui"))await runNotificationChecks({a,b,anonymous,base,adminPassword:env.ADMIN_PASSWORD});

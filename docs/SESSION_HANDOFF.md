@@ -1,5 +1,16 @@
 # 세션 인계
 
+## 2026-12-06 — Behavior-preserving refactoring 기준선 확보 중
+
+- 목표: 모든 기능/UI/API/인증/데이터를 보존하는 저위험 구조 정리. 브랜치 `refactor/codebase-structure-cleanup`, worktree `C:\project203\.verification\refactor-codebase`, base/main `64af90bc`. 기존 board-feature-branch 백업 dirty 7파일 및 root 작업/QA를 보존했다.
+- 최신 읽기 확인: main64af90bc / Production `dpl_3CsjSMoQDkWMKVYe9kc9npvt4nw9` READY·SHA/alias 일치. 알림3테이블 존재, enabled=true, 최초 activated_at `2026-12-01 09:33:24.992748+00`, 공개분기2026-q4. 아래 11월 기록의 미배포/미활성화 상태는 역사다. 이번 작업은 운영 DB DML/DDL/RPC/설정/Storage/Secret/Production 변경0.
+- 완료: npm ci, conflict/publication, 기존unit136/136, typecheck/lint오류0·기존경고1, build, test:integration PASS. 새 날짜 경계 회귀2개는 기존 코드에서 PASS. 파일382/소스284·14,040행/제품202·8,654행, 타입 SCC1/runtime SCC0. AUDIT/PLAN/INVENTORY와 audit 스크립트·localhost 전용 Golden Master harness 준비.
+- 기준선 browser 첫 시도: compact HOME 순서가 독립 Suspense 렌더 완료 전에 실행되어 실패. 제품 변경 전 재현. assertion은 유지하고 project/notice loading 종료를 기다리도록 tests/integration/compact-browser.mjs만 보완, 재실행 중. 최초 실패 log 보존. 원인 불명 실패를 무시하지 않는다.
+- 후속 완료: 표준 browser/production PASS, 추가 unit138/138·lint PASS. 알림 최초 추가 실행의 300ms 기반 in-flight 검사가 실패하여 실제 요청을 latch로 유지하는 테스트로 보완, 동일 gets===1 assertion 및 API6그룹/Playwright48검사 PASS. 알림 제품 코드 무변경. HOME/알림 테스트 대기 보완은 각각 독립 커밋했다. 최초 실패 로그 보존.
+- Golden Master record PASS: 계약57건/13경로×5너비65화면, 오류0. .verification/refactoring/golden-before에 합성 DOM/PNG/요청 수 기준선 보존. 쿠키/토큰 값 저장0. 모든 기준선이 통과했으므로 다음 제품 변경을 시작할 수 있다.
+- 다음: 기준선 완료 후 focused 커밋 → 날짜 함수 배치, DatabaseId 타입 순환 제거, BOARD mapper 배치, 동일 feedback UI 공유를 각각 검증/커밋. 마지막 전체 회귀/Golden compare/측정/RESULT → push/PR/CI/Preview. 병합/Production/migration은 범위 밖. 실제 PostgreSQL/RLS/Storage/실회원 운영 E2E와 합성 검증을 구분한다.
+- Playwright core는 기존 ignored `.verification/board-feature-branch/.verification/tools/playwright-core/package/index.mjs`를 테스트 프로세스의 PLAYWRIGHT_MODULE로 지정한다. 비밀번호·키·쿠키 값·실제 회원 데이터는 산출물에 기록하지 않는다.
+
 ## 2026-11-30 — 알림 검증 완료, PR/Preview 준비
 
 - 미완료였던 API 혼합원천 계약, 표준 test:integration/test:browser 모두 PASS. Notification Playwright48항목/6뷰포트 Production-mode PASS. 실제PG17.11 TEMP+전체ROLLBACK 검증 최종PASS: service_role 실제 INSERT→Trigger→GET→read까지 확인, 앱설정UPDATE/알림DELETE 불허. 기존default grant를 명시철회 후 최소권한만부여. 설정행SELECT FOR SHARE는UPDATE권한을요구하므로 제거해권한확대없이해결. 새Source문장에서 관찰한enabled가활성화기준.
