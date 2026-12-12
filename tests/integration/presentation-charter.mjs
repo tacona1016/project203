@@ -96,6 +96,7 @@ async function verifyBrowser({ base, cookies, out, check, review }) {
       for (const id of ids) {
         await toc(id);
         check(`Reading mode has no horizontal overflow ${id} ${width}`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+        check(`Reading source remains visible ${id} ${width}`, await page.locator(`#${id} .presentation-source`).evaluate(source => getComputedStyle(source).display !== "none" && source.getBoundingClientRect().height > 0));
         await page.locator(`#${id}`).screenshot({ path: path.join(out, `reading-${id}-${width}.png`), animations: "disabled" });
       }
       await toc(ids[0]);

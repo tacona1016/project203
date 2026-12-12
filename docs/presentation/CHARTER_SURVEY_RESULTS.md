@@ -29,3 +29,7 @@
 - 스크린샷·측정·집계·보고서는 `.verification/charter-review/`에만 보관한다. 실제 운영 회원 E2E와 Vercel Preview 회원 로그인이 로컬 검사와 다르다는 점을 구분한다. Production 투표 상태/공개 설정/데이터/DB·Storage·환경변수는 변경하지 않는다.
 
 기존 환경의 Next16.4.2 build는 컴파일 후 보안 업그레이드 안내로 한 번 중단됐다. 동일 명령의 재시도는 성공했고, 경고 억제·검사 우회는 하지 않았다. 의존성 업그레이드는 이 발표자료 변경에 섞지 않았다.
+
+2026-12-12 완료: unit140/관련unit8/typecheck/lint(기존 PostCSS 경고1)/conflict/check:presentations/build PASS. 표준 test:browser의 합성 HTTP24그룹+Chrome 및 기존 발표40검사 PASS. 신규 합성 HTTP11검사/실제 읽기전용 집계 기반 격리 Production-mode HTTP·Chrome88검사 PASS. 읽기모드의 출처 표시도 4개 너비 모두 검사했다. 최초 HOME 순서 실패는 미병합 PR10의 동일한 Suspense 대기 보완만 재사용해 해결했으며 제품 HOME과 assertion은 보존했다.
+
+PR11에서 CI/Preview를 확인한다. 최초 문서HEAD의 CI48940627902 SUCCESS 및 Vercel Preview READY를 확인했다. Preview 필수5변수는 모두production 전용이어서 `/access`·발표경로503/비회원 API401로 차단된다. 환경값을 복사하지 않았으며 Preview 실제회원 E2E는 NOT TESTED다. 실제 화면 검증은 로컬 합성 인증으로 수행했다. Production 배포/DB·정책 변경은 없다.
