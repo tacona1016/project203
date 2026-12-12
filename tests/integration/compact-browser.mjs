@@ -12,6 +12,11 @@ export async function runCompactBrowserChecks({ page, base, output }) {
     // Measure the displayed collection, rather than racing its insertion.
     const visible = route === "/" ? ".home-poll-summary" : route === "/admin" ? ".admin-dashboard-stats" : route === "/board" ? ".board-row" : route === "/archive" ? ".archive-link" : ".poll-list-card";
     await page.wait(`document.querySelector(${JSON.stringify(visible)})?.getBoundingClientRect().height>0`);
+    if (route === "/") {
+      // Polls and project/notice sections stream through independent Suspense
+      // boundaries. A visible poll card does not mean the HOME order is ready.
+      await page.wait("document.querySelector('[data-home-section=status]')?.getBoundingClientRect().height>0&&!Array.from(document.querySelectorAll('[role=status]')).some(e=>e.getBoundingClientRect().height>0&&e.textContent.includes('공지와 결정사항을 불러오는 중'))");
+    }
     await page.evaluate("window.scrollTo({top:0,behavior:'instant'})");
   };
   for (const width of [390, 768, 1440]) {
