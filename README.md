@@ -57,7 +57,7 @@ http://localhost:3000 에서 이름과 개인 비밀번호로 로그인합니다
 4. 준비 중인 분기는 `presentationPublished: false`로 등록합니다. Polls/Admin에서는 사용할 수 있지만 발표자료 링크와 직접 접근은 열리지 않습니다.
 5. MDX가 준비되면 `presentationPublished: true`로 바꿉니다. `npm.cmd run check:presentations`와 build로 실제 파일을 확인한 뒤 Home·Archive·모바일을 확인합니다.
 
-Presentation 내용은 Git + MDX로 관리하며 DB에 넣지 않습니다. Polls의 Current는 최신 등록 분기, Home의 Latest Presentation은 공개된 발표자료 중 최신 분기입니다. 현재 Q4는 공개 상태이며 12장과 하단 발표 댓글을 유지합니다.
+Presentation 내용은 Git + MDX로 관리하며 DB에 넣지 않습니다. Polls의 Current는 최신 등록 분기, Home의 Latest Presentation은 공개된 발표자료 중 최신 분기입니다. 현재 Q4는 원래 12장과 설문 요약 1장 뒤에 정관 관련 설문 3장을 추가한 총 16장과 하단 발표 댓글로 구성됩니다. 결과는 기존 공개 조건을 따르며, 마감 전 결과는 인증된 관리자 미리보기에서만 표시합니다. [정관 설문 구현·검증](docs/presentation/CHARTER_SURVEY_RESULTS.md)을 참고하세요.
 
 HOME의 간단한 현황은 `data/project-status.ts`에서 관리합니다. 현재는 실제 진행 상황이 미정이므로 `null`로 두고 미정 안내만 표시합니다. 단계·다음 행동·기준일이 합의된 뒤 값을 입력합니다.
 
