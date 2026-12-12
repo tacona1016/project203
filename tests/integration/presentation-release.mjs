@@ -11,7 +11,7 @@ export async function runPresentationRelease({a,anonymous,base,id,browser}) {
  check("Anonymous published deck redirects",(await anonymous.call(route)).status===307);
  await configure({seedSurvey:true});
  let html=await(await a.call(route)).text();
- check("Published deck renders original twelve plus summary",(html.match(/data-presentation-section="true"/g)||[]).length===13);
+ check("Published deck renders original thirteen plus three charter sections",(html.match(/data-presentation-section="true"/g)||[]).length===16);
  check("Summary uses live RPC aggregates",html.includes("data-poll-id=\"14\"")&&html.includes("설문 조사 결과")&&html.includes("2.50 / 4점"));
  check("Production chrome keeps members and comments",html.includes("name-current")&&html.includes('id="comments"')&&!html.includes("검토용 시안 · 운영 미반영"));
  for(const value of [id,"4/3/2/1","1. 1\\n2. 2","text_response"]){ // Own UUID can appear in session context; raw answers must never appear.
@@ -49,13 +49,13 @@ async function runChrome({base,cookies,out,check}) {
   for(const [width,height]of [[390,900],[768,1024],[1440,1000],[1920,1080]]) {
    await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});
    await send("Page.navigate",{url:base+"/quarter/2026-q4#results-overview"});
-   await wait("document.readyState==='complete'&&document.querySelector('.presentation-position')?.textContent.includes('/ 13')&&!!document.querySelector('[data-poll-id]')");await pause(350);
-   check("13 sections at "+width,await evaluate("document.querySelectorAll('[data-presentation-section]').length===13"));
-   check("Summary last at "+width,await evaluate("Array.from(document.querySelectorAll('[data-presentation-section]')).at(-1).id==='results-overview'"));
+   await wait("document.readyState==='complete'&&document.querySelector('.presentation-position')?.textContent.includes('/ 16')&&!!document.querySelector('[data-poll-id]')");await pause(350);
+   check("16 sections at "+width,await evaluate("document.querySelectorAll('[data-presentation-section]').length===16"));
+   check("Original summary remains thirteenth at "+width,await evaluate("Array.from(document.querySelectorAll('[data-presentation-section]'))[12].id==='results-overview'"));
    check("No horizontal overflow at "+width,await evaluate("document.documentElement.scrollWidth<=innerWidth+1"));
    check("Confirmed score labels at "+width,await evaluate("['거리(접근성)','토지 넓이','주변 환경','건축시기'].every(s=>document.querySelector('[data-poll-id=\"11\"]').textContent.includes(s))"));
    await evaluate("document.querySelector('.presentation-toc-toggle').click();document.querySelector('.presentation-toc a[href=\"#results-overview\"]').click()");
-   await wait("document.querySelector('.presentation-position').textContent.replace(/\\s/g,'')==='13/13'");
+   await wait("document.querySelector('.presentation-position').textContent.replace(/\\s/g,'')==='13/16'");
    check("TOC reaches 13 at "+width,true);
    const measurement=await evaluate("(()=>{const r=document.querySelector('#results-overview').getBoundingClientRect();return {width:innerWidth,height:innerHeight,slideHeight:r.height,top:r.top,bottom:r.bottom}})()");measurements.push(measurement);
    await writeFile(path.join(out,"measurements.json"),JSON.stringify(measurements,null,2));

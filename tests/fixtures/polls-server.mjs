@@ -1,6 +1,9 @@
 import { pollImageFixture } from "./poll-images.mjs";
 import http from "node:http";
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
+// Optional ignored, aggregate-only read-only review artifact. Never loaded by app code.
+const charterReview = process.env.CHARTER_REVIEW_SNAPSHOT ? JSON.parse(await readFile(process.env.CHARTER_REVIEW_SNAPSHOT, "utf8")) : null;
 let people, polls, options, votes, comments, sequence, choiceSelections;
 let choiceLimitSchema = true;
 let voteFailure = null, voteRequestCount = 0;
@@ -9,6 +12,7 @@ let participantFailureAfter = 0;
 let participantRequestCount = 0;
 let participationFailure = false, participationRequests = [];
 let surveyFailure = false;
+let charterRace = null;
 const now = () => new Date().toISOString();
 function reset() {
   people = Array.from({ length: 10 }, (_, i) => ({ id: `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`, display_name: `친구${i + 1}`, is_active: true, display_order: i + 1, created_at: now() }));
@@ -43,6 +47,24 @@ function seedSurvey() {
     }
   }
 }
+function seedCharter() {
+  seedSurvey();
+  for (let index = 0; index < 13; index++) {
+    const id = index + 15, original = charterReview?.polls.find(p => p.id === id);
+    const base = { ...polls[0], id, slug: `charter-${id}`, title: `4Q-${index + 1}) 합성 설문 ${index + 1}의 전체 질문입니다.`, is_closed: false, results_visibility: "after_close", voting_starts_at: null, voting_ends_at: null };
+    const { options: reviewOptions, ...metadata } = original ?? {};
+    delete metadata.respondents;
+    polls = polls.filter(p => p.id !== id); polls.push({ ...base, ...metadata });
+    options = options.filter(o => o.poll_id !== id); choiceSelections = choiceSelections.filter(s => s.poll_id !== id);
+    const rows = reviewOptions ?? Array.from({ length: [4,3,3,3,3,2,3,3,4,4,3,4,3][index] }, (_, i) => ({ id: id * 100 + i, poll_id: id, label: `합성 보기 ${i + 1}`, display_order: i + 1, count: i < 2 ? 2 : 0 }));
+    let person = 0;
+    for (const { count, ...option } of rows) {
+      options.push(option);
+      // Only synthetic identities are used, including in private layout reviews.
+      for (let j = 0; j < count; j++) choiceSelections.push({ poll_id: id, option_id: option.id, participant_id: people[person++].id, is_selected: true });
+    }
+  }
+}
 const status = p => p.is_hidden ? "HIDDEN" : p.is_closed || (p.voting_ends_at && new Date(p.voting_ends_at) <= new Date()) ? "CLOSED" : p.voting_starts_at && new Date(p.voting_starts_at) > new Date() ? "UPCOMING" : "ACTIVE";
 function results(id) { const p = polls.find(p => p.id === Number(id)); const rows = p.poll_type === "choice" ? choiceSelections.filter(v => v.poll_id === p.id && v.is_selected) : votes.filter(v => v.poll_id === p.id); const counts = {}; rows.filter(v => v.option_id != null).forEach(v => counts[v.option_id] = (counts[v.option_id] || 0) + 1); return { counts, total_votes: rows.length, participant_count: new Set(rows.map(v => v.participant_id)).size }; }
 const canSee = (p, admin) => admin || p.results_visibility === "live" || status(p) === "CLOSED";
@@ -58,7 +80,7 @@ http.createServer(async (req, res) => {
   const json = (value, code = 200) => res.writeHead(code).end(JSON.stringify(value));
   const fail = code => json({ code, message: "fixture validation rejected" }, 400);
   const url = new URL(req.url, "http://127.0.0.1:3102"); const chunks=[]; for await(const chunk of req)chunks.push(chunk); const raw=Buffer.concat(chunks); const body=raw.length&&(!url.pathname.startsWith("/storage/v1/")||req.method==="DELETE")?JSON.parse(raw.toString()):{};
-  if(url.pathname==="/_test"){if(body.reset)imageFixture.reset();if(body.seedSurvey)seedSurvey();if(Object.hasOwn(body,"surveyFailure"))surveyFailure=body.surveyFailure;imageFixture.configure(body);}
+  if(url.pathname==="/_test"){if(body.reset)imageFixture.reset();if(body.seedSurvey)seedSurvey();if(body.seedCharter){seedCharter();charterRace=null;}if(Object.hasOwn(body,"charterRace"))charterRace=body.charterRace;if(Object.hasOwn(body,"surveyFailure"))surveyFailure=body.surveyFailure;imageFixture.configure(body);}
   if(imageFixture.handle({req,res,url,raw,body,json}))return;
   if (url.pathname === "/_test") { if(Object.hasOwn(body,"choiceLimitSchema"))choiceLimitSchema=body.choiceLimitSchema; if(Object.hasOwn(body,"participationFailure")) participationFailure=body.participationFailure; if (body.reset) { reset(); participantFailure = null; participantFailureAfter = 0; } if (Object.hasOwn(body, "participantFailure")) { participantFailure = body.participantFailure; participantFailureAfter = body.participantFailureAfter ?? 0; participantRequestCount = 0; } if (Object.hasOwn(body, "voteFailure")) { voteFailure = body.voteFailure; voteRequestCount = 0; } if(body.changeParticipant) Object.assign(people.find(p=>p.id===body.changeParticipant.id),body.changeParticipant); if (body.changePoll) Object.assign(polls.find(p => p.slug === body.changePoll.slug), body.changePoll); return json({ participants: people, polls, options, votes, choiceSelections, comments, participantRequestCount, voteRequestCount, participationRequests, ...imageFixture.stats() }); }
   if (req.headers.apikey !== "fixture-only-backend-key") return json({ message: "server only" }, 403);
@@ -93,11 +115,14 @@ http.createServer(async (req, res) => {
       if (url.searchParams.get("select") === "max_choices_per_participant" && !choiceLimitSchema) return fail("42703");
       return json(single(polls.filter(match)));
     }
-    if (table === "poll_options") return surveyFailure ? json({message:"synthetic outage"},503) : json(options.filter(match));
+    if (table === "poll_options") {
+      if (charterRace && /\b15\b/.test(url.searchParams.get("poll_id") ?? "")) { Object.assign(polls.find(p => p.id === 15), charterRace); charterRace = null; }
+      return surveyFailure ? json({message:"synthetic outage"},503) : json(options.filter(match));
+    }
     if (table === "votes") { const rows = votes.filter(match); res.setHeader("Content-Range", `0-${Math.max(rows.length - 1, 0)}/${rows.length}`); return json(rows.slice(0, Number(url.searchParams.get("limit") || rows.length))); }
     if (table === "comments") return json(comments.filter(match).map(joined));
   }
-  if (table === "rpc/get_poll_catalog") { const serverTime=now(); return json(polls.filter(p => (!body.p_slug || p.slug === body.p_slug) && (body.p_include_hidden || !p.is_hidden)).map(p => ({...summary(p, body.p_include_hidden),server_time:serverTime})).reverse()); }
+  if (table === "rpc/get_poll_catalog") { const serverTime=now(); return json(polls.filter(p => (!body.p_slug || p.slug === body.p_slug) && (body.p_include_hidden || !p.is_hidden)).map(p => ({...summary(p, body.p_include_hidden),server_time:charterReview && p.id>=15 && p.id<=27 ? charterReview.snapshot_at : serverTime})).reverse()); }
   if (table === "rpc/get_poll_detail") return json(detail(polls.find(p => p.slug === body.p_slug), body.p_admin));
   if (table === "rpc/get_poll_results") return json(results(body.p_poll_id));
   if (table === "rpc/get_poll_participation") {
