@@ -14,10 +14,12 @@ import { FactorGrid } from "@/components/presentation/FactorGrid";
 import { ScoreGuide } from "@/components/presentation/ScoreGuide";
 import * as theme from "@/components/presentation/theme";
 import { PresentationSurveyResults } from "@/components/presentation/PresentationSurveyResults";
+import { PresentationCharterResults } from "@/components/presentation/PresentationCharterResults";
 
 const presentationComponents = {
   ...theme,
   PresentationSurveyResults,
+  PresentationCharterResults,
   Hero,
   Slide,
   SectionTitle,

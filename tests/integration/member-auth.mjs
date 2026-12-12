@@ -101,6 +101,10 @@ export default async function Page(){await requireAccessSession("/fixture-projec
     const {runNotificationChecks}=await import("./notifications.mjs");
     if(!process.argv.includes("--notifications-ui"))await runNotificationChecks({a,b,anonymous,base,adminPassword:env.ADMIN_PASSWORD});
     if(process.argv.includes("--browser")){const {runNotificationBrowser}=await import("./notifications-browser.mjs");await runNotificationBrowser({base,id,aPassword,bPassword,adminPassword:env.ADMIN_PASSWORD});}
+  } else if (process.argv.includes("--charter-survey")) {
+    const a = new Browser(), anonymous = new Browser(); await a.login(1, aPassword);
+    const { runCharterChecks } = await import("./presentation-charter.mjs");
+    await runCharterChecks({ a, anonymous, base, adminPassword: env.ADMIN_PASSWORD, browser: process.argv.includes("--browser") });
   } else if (process.argv.includes("--presentation-release")) {
     const a=new Browser(),anonymous=new Browser();await a.login(1,aPassword);
     const {runPresentationRelease}=await import("./presentation-release.mjs");

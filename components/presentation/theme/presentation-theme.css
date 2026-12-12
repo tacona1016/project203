@@ -143,3 +143,35 @@ html:has(.presentation-theme[data-published]) { scroll-padding-top:148px; }
 .presentation-theme[data-published] .presentation-navigation-inner { padding-block:4px; gap:6px; }
 .presentation-theme[data-published][data-mode="presentation"] .presentation-navigation { top:0; }
 .presentation-theme[data-mode="presentation"] :is(.site-header,.presentation-published-footer,.deck-comments) { display:none; }
+
+/* Charter results only: the earlier seven-poll overview keeps its own layout. */
+.presentation-theme .presentation-charter-results .site-container { width:min(100% - 40px,1440px); max-width:1440px; }
+.presentation-theme .presentation-charter-results .presentation-slide { padding-block:20px; }
+.presentation-theme .presentation-charter-results .slide-label { margin-bottom:8px; font-size:11px; }
+.presentation-theme .charter-heading { margin-bottom:16px; }
+.presentation-theme .charter-heading h2 { margin:0 0 4px; font-size:clamp(25px,2.4vw,34px); line-height:1.25; }
+.presentation-theme .charter-heading p { margin:0; color:var(--presentation-muted); font-size:13px; }
+.presentation-theme .charter-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.presentation-theme .charter-grid-five { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.presentation-theme .charter-card { min-width:0; padding:16px 18px; border:1px solid var(--presentation-border); border-radius:10px; background:var(--presentation-card); }
+.presentation-theme .charter-card-meta { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 12px; margin:0 0 8px; font-size:11px; color:var(--presentation-muted); }
+.presentation-theme .charter-card-meta strong { font:600 13px ui-monospace,monospace; color:var(--presentation-accent); }
+.presentation-theme .charter-card h3 { margin:0 0 14px; font-size:16px; line-height:1.5; letter-spacing:-.025em; }
+.presentation-theme .charter-options { list-style:none; padding:0; margin:0; display:grid; gap:10px; }
+.presentation-theme .charter-option-label { display:flex; align-items:baseline; gap:12px; margin-bottom:4px; font-size:14px; line-height:1.5; }
+.presentation-theme .charter-option-label > span { flex:1; min-width:0; }
+.presentation-theme .charter-option-label strong { flex-shrink:0; font:600 13px ui-monospace,monospace; }
+.presentation-theme .charter-option-track { height:5px; border-radius:3px; background:var(--presentation-surface); }
+.presentation-theme .charter-option-track > span { display:block; height:100%; border-radius:3px; background:var(--presentation-muted); }
+.presentation-theme .charter-options [data-leading] .charter-option-label { color:var(--presentation-accent); font-weight:600; }
+.presentation-theme .charter-options [data-leading] .charter-option-track > span { background:var(--presentation-accent); }
+.presentation-theme .charter-analysis { margin:14px 0 0; padding:9px 11px; border-left:3px solid var(--presentation-accent-secondary); background:#e5f3f0; color:var(--presentation-text); font-size:12px; line-height:1.6; }
+.presentation-theme .presentation-charter-results .presentation-source { margin-top:14px; padding-top:9px; gap:4px 16px; font-size:10px; }
+@media(max-width:1100px) { .presentation-theme .charter-grid-five { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:650px) {
+  .presentation-theme .presentation-charter-results .site-container { width:calc(100% - 32px); }
+  .presentation-theme .charter-grid { grid-template-columns:1fr; }
+  .presentation-theme .charter-card { padding:16px; }
+  .presentation-theme .charter-card h3 { font-size:17px; }
+  .presentation-theme .charter-analysis { font-size:13px; }
+}

@@ -1,5 +1,18 @@
 # 세션 인계
 
+## 2026-12-12 — Q4 정관 설문 3장 구현·로컬 검증 완료, PR11
+
+- 새 사용자 목표: 기존 Q4 요약 뒤에 정관 설문 Q1~Q13(poll15~27) 결과·분석을 정확히 3장 추가. 작업 위치 `.verification/charter-survey`, 브랜치 `feat/charter-survey-presentation`, 최신 main64af90bc 기준. 기존 PR10은 OPEN/미병합이므로 포함하지 않았고 다른 worktree의 dirty7파일도 보존했다.
+- 구현: 별도 charter-survey 모델/서버 loader/PresentationCharterResults, MDX 등록 및 14~16장, 신규 영역에만 적용하는 CSS. 기존 7개 ID/summary/집계/스타일 및 원래12장 내용은 유지. 기존 서버 회원·관리자 인증과 RPC 공개 정책 사용, 일반회원은 마감후공개, 인증된 관리자만 미리보기. 현재 선택 PK에 의한 보기별 고유 집계와 응답자 DISTINCT를 기존 RPC에서 재사용, 활성회원 분모 별도 조회, 최종 RPC의 동일 snapshot/time으로 세 장 렌더. 문항합계 검증/메타데이터·공개조건 재검증/오류시 수치 미노출. 실제 집계 하드코딩/브라우저 신원·개별선택 전달0.
+- 운영 읽기 전용 SELECT로 고정13건의 질문/전체보기/단일선택/합계 및 활성회원 기준을 검산. 실제 snapshot/스크린샷은 ignored `.verification/charter-review/`에만 보존, 공개 fixture는 다른 합성 수치. 운영 DB/설정/투표 상태/공개정책/회원·Storage·환경변수 변경0. Production READY/main64af90bc 유지.
+- 완료: npm ci, unit140, typecheck PASS. 신규 합성 Chrome 검사에서 마지막 세션 제거 검사는 존재하지 않는 DELETE endpoint를 사용해 실패했으므로 fixture cookie 제거로 보완(제품 인증 변경 없음). 실제 읽기전용 집계를 격리 로컬 fixture에 주입한 관리자 Chrome/HTTP 검사는 PASS: 13질문42보기/0·동률/응답자분모/일반회원 차단/hidden·오류 차단/기존summary CSS 전후 픽셀 동일/16목차·번호/키보드·native fullscreen/390·768·1440·1920·낮은높이 스크롤/런타임·hydration오류0. 실제 운영 회원 비밀번호나 쿠키는 사용·저장하지 않음.
+- 남음: 공개·마감·재개·동시정책변경 회귀 보완, 기존 발표/표준 브라우저 회귀, lint 최종확인, Production-mode 로컬 검사 및 실제 스크린샷 재확인 → 문서/최종 diff → commit/PR/CI·Preview. 최초 build는 컴파일 성공 후 기존 Next16.4.2의 SecurityFatalError 경고에서 종료1, 동일 명령 재실행 결과 확인 중. 경고 억제·환경 우회·의존성 변경 없음. Production 배포/병합은 수행하지 않는다.
+- 후속 완료: 합성 HTTP11그룹/운영 읽기전용 집계 기반 Production-mode 로컬 Chrome76검사, 기존 발표 Production/Chrome40검사, 표준 `test:browser`의 HTTP24그룹+모바일/관리자/투표/BOARD/발표/기기 간 로그아웃 회귀 PASS. 표준 검사의 HOME 순서 실패는 PR10에 이미 검증된 동일 Suspense 대기 보완만 재사용하여 해결했고, 3d64ce3으로 독립 커밋했다. 제품 HOME 변경0/assertion 약화0. 최종 unit140, 관련unit8, typecheck, lint(기존 PostCSS 경고1), conflict/publication/build PASS. Next 보안 안내는 원래 명령 재시도에서 경고를 표시하며 성공, 억제하지 않았다.
+- 구현은 3d59f51로 별도 커밋. README와 `docs/presentation/CHARTER_SURVEY_RESULTS.md`에 데이터·인증·공개·디자인·테스트 구조 기록. 최종 운영 SELECT 재확인에서도 집계·메타데이터 동일, 새 스냅샷으로 마지막 Production-mode 화면을 재확인 중이다. 운영 숫자는 문서/PR/공개 테스트에 쓰지 않는다. 남음은 이 최종 화면 확인과 문서 커밋/PR·CI·Preview이며, 실제 운영 회원 로그인/Safari/Preview 회원 E2E는 미검증으로 분리한다.
+- 최종 완료: 갱신한 읽기전용 snapshot으로 로컬 Production-mode HTTP/Chrome **88검사 PASS**(읽기모드 출처 표시12검사 추가), 합성 HTTP11검사 PASS. 실제 화면 PNG/합계/시각/질문·보기 순서/모든 동률·0명/보호 상태와 각 viewport를 재확인했다. `.verification/charter-review/report.json`, `measurements.json`, 스크린샷·실제집계는 ignored이고 공개 Git에 미포함이다. 표준 browser HTTP24그룹/Chrome·기존발표40·unit140/type/lint/build 완료. 최종 제품 소스3d59f51 이후는 문서와 테스트 assertion만 보완했으며 구현 반복 불필요.
+- GitHub PR11 https://github.com/tacona1016/project203/pull/11 생성. 문서HEAD43ade09의 CI48940627902 SUCCESS, Preview dpl_AxJmK4FsR36UKZuKkzcaeEW1fvmE READY/동일SHA 확인. 마지막 기록/추가assertion 커밋의 Checks는 PR11에서 확인한다. PR10/다른 작업/기존 QA 보존. 운영 배포/병합0.
+- Preview 제한 확인: 필수5변수 모두production 전용(decrypt=false, key/target/type metadata만 조회). Preview `/access`와 발표경로503, 비회원 `/api/polls`401, 새 집계 미노출. 값 복사·범위 변경0. Preview 실제회원 E2E는 NOT TESTED이며 로컬 인증된 실제집계 화면과 구분한다. 사용자에게 로컬 PNG와 발표 앵커를 제공한다. Production은 여전히main64af90bc/READY, 운영 DB/정책/자료/데이터/Storage/환경변수·의존성 변경0. 다음은 사용자 PR검토이며 실제 운영 배포는 수행하지 않았다.
+
 ## 2026-11-30 — 알림 검증 완료, PR/Preview 준비
 
 - 미완료였던 API 혼합원천 계약, 표준 test:integration/test:browser 모두 PASS. Notification Playwright48항목/6뷰포트 Production-mode PASS. 실제PG17.11 TEMP+전체ROLLBACK 검증 최종PASS: service_role 실제 INSERT→Trigger→GET→read까지 확인, 앱설정UPDATE/알림DELETE 불허. 기존default grant를 명시철회 후 최소권한만부여. 설정행SELECT FOR SHARE는UPDATE권한을요구하므로 제거해권한확대없이해결. 새Source문장에서 관찰한enabled가활성화기준.
